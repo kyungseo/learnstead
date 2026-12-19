@@ -12,6 +12,17 @@
 
 ## 1. 명시 호출과 자동 호출
 
+먼저 Codex가 모델에게 보여 주는 skill 목록을 봅니다. 이 명령은 입력을 만들어 출력만 하므로 **모델을 호출하지 않습니다.**
+
+```bash
+codex debug prompt-input "회의록 정리해 줘" | grep -o -- '- meeting-actions[^\\]*'
+codex debug prompt-input --disable omit_skill_descriptions "회의록 정리해 줘" | grep -o -- '- meeting-actions[^\\]*'
+```
+
+Codex CLI 0.179.0에서는 첫 명령에 이름과 파일 위치만, 둘째 명령에 description까지 나옵니다 [실행 검증 · 2026-12-19]. 0.176.0부터는
+첫 번째가 기본값이라 모델이 **이름만 보고** skill을 고릅니다. 아래 c2(자동 호출)가 skill을 읽지 않는다면 이 차이부터 확인합니다.
+
+
 Codex의 명시 호출은 `$name`이다. 프롬프트에 `$`가 있으므로 **작은따옴표로** 감싼다.
 
 ```bash
@@ -105,7 +116,7 @@ Codex 실행 토큰은 약 15,000(c1·c2), 목록 요청은 약 20,000이었다.
 | 과거 실행에서 `codex exec`가 `Reading additional input from stdin...` 뒤 멈춤 | 스크립트 안에서 stdin이 열려 있었음 | 현재 버전에서 먼저 재현 여부를 확인하고, 필요할 때만 stdin을 닫는다 |
 | `$meeting-actions`가 빈 문자열로 들어감 | 큰따옴표로 감싸 shell이 `$meeting`을 변수로 확장 | 작은따옴표 |
 | `codex_models_manager` ERROR 줄이 보임 | 모델 캐시 갱신 경고 | 작성 환경에서는 결과를 얻었음. 출력·종료 코드와 함께 확인 |
-| Codex가 skill을 안 읽고 바로 답함 | 자동 호출 판단이 다름 | `$name`으로 명시 호출. 결과를 그대로 기록 |
+| Codex가 skill을 안 읽고 바로 답함 | 자동 호출 판단이 다름. 0.176.0 이상은 이름만 보고 고름 | `$name`으로 명시 호출하거나 1절의 설정으로 description을 되돌려 비교. 결과를 그대로 기록 |
 | 홈의 탐침을 지우는 것을 잊음 | — | README의 reset 절 |
 
 <!-- learnstead:footer:start -->

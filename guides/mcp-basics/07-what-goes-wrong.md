@@ -48,8 +48,8 @@
 | `user cancelled MCP tool call` (Codex exec) | 쓰기 도구 + 승인할 사람 없음 | 의도한 것. 자동 실행하려면 `default_tools_approval_mode`·annotation 검토 |
 | 쓰기 도구가 승인 없이 실행됨 (Codex) | 서버의 거짓 annotation | 남의 서버는 `prompt` 또는 `enabled_tools` |
 | `Error executing tool X` 만 나오고 이유가 없음 | 서버가 일반 예외를 던짐 | `ToolError`로 문구를 노출. 다음 행동을 적는다 |
-| 결과가 잘림 / 경고 | 출력이 Claude Code 상한(기본 25,000 토큰, 경고 10,000)을 넘음 | 도구가 페이지네이션·요약을 지원하게. `MAX_MCP_OUTPUT_TOKENS` [문서 확인] |
-| 오래 걸리는 호출이 백그라운드로 감 | 2분 초과 시 Claude Code 자동 백그라운드(2.1.212+) | 정상. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` [문서 확인] |
+| 결과가 잘림 / 경고 | 출력이 Claude Code 상한(기본 25,000 토큰, 경고 10,000)을 넘음 | 도구가 페이지네이션·요약을 지원하게. `MAX_MCP_OUTPUT_TOKENS`. 텍스트 결과가 50,000자를 넘으면 토큰 수와 무관하게 파일로 저장됨 [문서 확인 · 2026-12-19] |
+| 오래 걸리는 호출이 백그라운드로 감 | 2분 초과 시 Claude Code 자동 백그라운드(2.1.212+). `claude -p`와 서브에이전트의 호출에는 적용되지 않음 | 정상. `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`로 시간을 바꾸고 `0`으로 끔 [문서 확인 · 2026-12-19] |
 | 주입된 지시문을 따름 | 모델 판단 실패 | 구조적으로 막는다 — 쓰기 도구 미노출·허용 목록 제외 |
 | 경계 밖 파일을 읽음 | 서버 경로 검사 없음 | `_safe_path` 같은 검사. 모델을 믿지 않는다 |
 

@@ -28,7 +28,7 @@ def read_note(name: str) -> str:
 server.run(transport="stdio")   # stdout은 MCP 전용, 로그는 stderr
 ```
 
-## 꽂기 (2026-09-02 확인)
+## 꽂기 (2026-12-19 확인)
 
 | | Claude Code | Codex |
 | --- | --- | --- |

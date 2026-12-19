@@ -40,7 +40,7 @@ grep -n "src/AGENTS.md" runs/codex-V4-1/transcript.txt | head  # 모델이 파�
 | Claude 경로 규칙 | **13/15** (3·5·5) | 1회 테스트 함수 | `.py`를 읽는 순간 규칙 로드(결과에 `python.md` 언급) |
 | Codex 중첩 AGENTS.md | **6/15** (2·2·2) | owner 주석·docstring·타입 힌트 3/3회 | 자동 로드 없음. transcript에 `sed -n '1,220p' src/AGENTS.md` — 모델이 **파일로** 읽음 |
 
-Codex 문서에 설명된 동작과 같습니다. 중첩 `AGENTS.md`는 **루트→cwd 경로에** 있을 때만 합쳐집니다. 루트에서 실행했으므로 `src/AGENTS.md`는 일반 파일이었고, 모델이 읽고도 테스트 위치·CHANGELOG만 지켰습니다. `src/`로 `cd`해서 실행하면 로드될 것으로 보이지만 실험하지 않았습니다. 과제가 루트의 `tests/`·`CHANGELOG.md`를 건드리므로 cwd를 옮기면 과제 자체가 달라지기 때문입니다. Claude Code의 경로 규칙은 실행 위치와 무관하게 파일을 읽는 순간 들어왔습니다.
+Codex 문서에 설명된 동작과 같습니다. 중첩 `AGENTS.md`는 **루트→cwd 경로에** 있을 때만 합쳐집니다. 루트에서 실행했으므로 `src/AGENTS.md`는 일반 파일이었고, 모델이 읽고도 테스트 위치·CHANGELOG만 지켰습니다. `src/`로 `cd`해서 실행하면 루트 파일과 함께 로드됩니다. 2026-12-19에 Codex CLI 0.179.0의 `codex debug prompt-input`으로 로드만 확인했고 [실행 검증], 준수율은 실험하지 않았습니다. 과제가 루트의 `tests/`·`CHANGELOG.md`를 건드리므로 cwd를 옮기면 과제 자체가 달라지기 때문입니다. Claude Code의 경로 규칙은 실행 위치와 무관하게 파일을 읽는 순간 들어왔습니다.
 
 ## 흔한 실패 · 복구
 

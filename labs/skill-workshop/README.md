@@ -29,7 +29,7 @@
 | 필요 | 확인 |
 | --- | --- |
 | Claude Code CLI (2.1.x) 로그인 상태 | `claude --version` |
-| Codex CLI (0.14x) 로그인 상태 | `codex --version` |
+| Codex CLI 로그인 상태 (기록은 0.14x. 0.176.0 이상은 자동 호출 방식이 달라 [03](03-same-skill-in-codex.md) 1절 참조) | `codex --version` |
 | Python 3 | `python3 --version` |
 | git | `git --version` |
 

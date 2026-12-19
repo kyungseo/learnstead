@@ -4,6 +4,8 @@
 [← 이전: 01. 첫 skill — 설치, 명시 호출, 자동 호출](01-first-skill.md) · [목차](README.md) · [다음: 03. 같은 skill을 Codex에서 — $name, 파일 읽기, 경로 탐침](03-same-skill-in-codex.md)
 <!-- learnstead:nav:end -->
 
+> 이 실험은 Claude Code에서 합니다. Codex CLI는 0.176.0부터 모델에게 description을 먼저 보여 주지 않으므로, description만 바꿔서는 같은 변화가 나오지 않을 수 있습니다([03](03-same-skill-in-codex.md) 1절). `[문서 확인 · 2026-12-19]`
+
 ## 목표
 
 본문은 그대로 두고 description 한 줄만 넓혀서, 01에서 skill을 부르지 않던 요약 요청이 skill을 부르게 되는 것을 본다. 그리고 파일을 고치지 않고 skill을 끄는 방법을 익힌다.

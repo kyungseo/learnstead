@@ -75,7 +75,7 @@ No module named 'mcp.server.fastmcp'. This is mcp 2.x, where FastMCP was renamed
 (from mcp.server.mcpserver import MCPServer) and other APIs changed; see the migration guide … or pin 'mcp<2'
 ```
 
-오류 메시지가 친절하게 알려 주지만, 튜토리얼을 따라 하다 여기서 멈추는 사람이 많을 것입니다. Claude Code는 2.1.232부터 이 개정판(SDK 2.0)을 기본으로 쓰고, 이전 판 서버와는 호환 모드로 대화합니다 [문서 확인 · Claude Code 2.1.251]. 새 서버를 만든다면 개정판으로 만드는 편이 맞습니다.
+오류 메시지가 친절하게 알려 주지만, 튜토리얼을 따라 하다 여기서 멈추는 사람이 많을 것입니다. Claude Code는 2.1.232부터 이 개정판(TypeScript SDK 2.0)을 쓰기 시작했고, 2.1.274부터는 Bedrock 같은 환경과 원격 측정을 끈 세션에서도 기본으로 씁니다. 이전 판 서버와는 이전 방식으로 대화합니다 [문서 확인 · 2026-12-19]. 2026-07-28 판은 2026-12-19에도 최신 규격입니다. 새 서버를 만든다면 개정판으로 만드는 편이 맞습니다.
 
 ## 6. MCP가 아닌 것
 

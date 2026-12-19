@@ -70,7 +70,26 @@ Codex의 72초는 두 편집 프로세스가 끝날 때까지이며, worktree �
 | 정리 | 변경 없으면 자동 삭제, 있으면 남기고 잠금. 주기적 sweep | 남은 worktree를 메인이 합쳐야 결과가 된다 |
 | 환경 | 새 checkout이라 `.env` 같은 무시 파일이 없다 | `.worktreeinclude`에 나열 |
 
-agent teams는 teammate를 worktree로 격리하지 않습니다. 사람이 에이전트별 담당 파일 범위를 정해야 합니다. Codex CLI는 subagent worktree가 없고, 데스크톱 앱의 worktree는 대화 단위입니다. CLI에서 병렬 편집이 필요하면 `git worktree add`로 폴더를 만들고 `codex exec --cd`를 폴더마다 띄웁니다. `[문서 확인 · 2026-09-06]`
+agent teams는 teammate를 worktree로 격리하지 않습니다. 사람이 에이전트별 담당 파일 범위를 정해야 합니다. `[문서 확인 · 2026-09-06]`
+
+### Codex CLI — 세션 단위 worktree
+
+Codex에는 subagent마다 worktree를 만드는 설정이 없습니다. 대신 **세션 하나를 새 worktree에서 시작할** 수 있습니다. `[문서 확인 · 2026-12-19 · 0.179.0]`
+
+```bash
+codex --worktree                                    # 대화형
+codex exec --worktree "report.py에 title 인자를 추가해 줘"   # 비대화형. 작업마다 한 번씩 실행
+```
+
+| 규칙 | 내용 |
+| --- | --- |
+| 위치 | `$CODEX_HOME/worktrees`. 저장소 안이 아니므로 `.gitignore`는 필요 없음 |
+| 상태 | branch 없이 커밋만 가리키는 detached HEAD. **남길 결과라면 그 폴더에서 branch를 만들고 커밋해야 함** |
+| 보존 | 최근 15개. 그보다 오래된 것은 자동 정리 대상 |
+| 환경 | 무시 파일은 `.worktreeinclude`에 나열한 것만 복사. Claude Code와 같은 파일 이름을 씀 |
+| 함께 못 쓰는 것 | `resume`, `review`, `--ephemeral`, `--ignore-user-config` |
+
+위치·상태·보존은 데스크톱 앱 문서의 설명이며, CLI에서는 옵션이 있는 것까지만 확인하고 실행하지 않았습니다. branch 이름과 위치를 직접 정하고 싶거나 결과를 바로 merge할 계획이면, 이 장의 실측처럼 `git worktree add`로 폴더를 만들고 `codex exec --cd`를 폴더마다 띄웁니다. 어느 쪽이든 **합치는 일은 남습니다.**
 
 ## 6. 담당 파일 범위와 통합 담당자를 함께 정하기
 

@@ -12,7 +12,7 @@
 | harness | 정책·완료 조건·작업 순서·검증·기록을 묶는 운영 장치 | [agent-skills 00 §3](../../guides/agent-skills/00-how-an-agent-works.md). [바이브 코딩 가이드 10](../../guides/vibe-coding-practice/10-glossary.md)의 "계획·규칙·검사 도구를 묶는 안전장치"와 같은 뜻 |
 | subagent (서브에이전트) | 별도 실행 문맥에서 정해진 작업을 맡고 결과를 돌려주는 에이전트. 초기 이력·도구·권한의 상속은 구성에 따라 다름 | [agent-skills 09](../../guides/agent-skills/09-glossary.md) · [context-engineering 08](../../guides/context-engineering/08-glossary.md) |
 | 컨텍스트 격리 | 각 실행에 제공할 입력과 이후 기록을 분리하는 것. 초기 이력을 복제해도 이후 작업 기록은 분리될 수 있음 | [코드 레벨 가이드 03](../../guides/agent-orchestration/03-context-isolation.md) |
-| fork | 이 문서에서는 Claude Code의 이력 상속 subagent. 초기 이력·도구·모델을 물려받고 이후 작업 기록은 메인과 분리됨. 다른 도구의 fork와는 세부 동작을 별도 확인 | 이 가이드 03 |
+| fork | 이 문서에서는 Claude Code의 이력 상속 subagent. 초기 이력·도구·모델을 물려받고 이후 작업 기록은 메인과 분리됨. 현재 버전에서는 Claude가 스스로 시작할 수 있음. 다른 도구의 fork와는 세부 동작을 별도 확인 | 이 가이드 03 |
 | worktree | 같은 저장소의 별도 작업 폴더. branch 하나씩 | [Git 가이드 07](../../guides/git-for-vibe-coders/07-worktrees.md) |
 | `isolation: worktree` | Claude Code subagent를 임시 worktree에서 돌리는 frontmatter 필드 | 이 가이드 04 |
 | base branch (`worktree.baseRef`) | subagent worktree가 갈라져 나오는 커밋. 기본 `fresh` = 원격 default branch, `head` = 현재 HEAD(미푸시 커밋 포함, 미커밋 변경 제외) | 이 가이드 04 |

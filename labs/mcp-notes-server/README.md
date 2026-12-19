@@ -27,7 +27,7 @@
 
 | 필요 | 확인 |
 | --- | --- |
-| Python 3.10+ 와 `mcp==2.1.1` | `python3 -c "import mcp"` — 없으면 `pip install "mcp==2.1.1"` (가상환경 권장) |
+| Python 3.10+ 와 `mcp==2.1.1` | `python3 -c "import mcp"` — 없으면 `pip install "mcp==2.1.1"` (가상환경 권장). 2.4.0에서도 같은 코드가 동작했으며 이 버전은 Python 3.11 이상이 필요 |
 | Claude Code CLI 로그인 | `claude --version` |
 | Codex CLI 로그인 | `codex --version` |
 | git | — |

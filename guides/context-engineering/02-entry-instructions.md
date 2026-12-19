@@ -10,7 +10,7 @@
 - 크기·형식의 한계는 무엇이고 어떻게 확인하는가
 - 무엇을 여기에 적고 무엇을 다른 층으로 보내는가
 
-이 장의 실행 기록은 **2026-08-30** Claude Code 2.1.251과 Codex CLI 0.144.1에서 관측했고, 문서 내용은 2026-09-02 Claude Code 2.1.258과 Codex CLI 0.144.1 기준으로 다시 확인했습니다.
+이 장의 실행 기록은 **2026-08-30** Claude Code 2.1.251과 Codex CLI 0.144.1에서 관측했고, 문서 내용은 2026-12-19에 Claude Code 2.1.353과 Codex CLI 0.179.0 기준으로 다시 확인했습니다.
 
 ## 1. 발견 규칙
 
@@ -18,17 +18,32 @@
 | --- | --- | --- |
 | 조직 | managed `CLAUDE.md` (macOS `/Library/Application Support/ClaudeCode/`) 또는 managed settings의 `claudeMd` — 제외 불가 | — |
 | 사용자 | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.override.md` 있으면 그것, 없으면 `~/.codex/AGENTS.md` |
-| 프로젝트 | `./CLAUDE.md` 또는 `./.claude/CLAUDE.md`, 개인용 `./CLAUDE.local.md`(gitignore) | 프로젝트 루트(git root)부터 cwd까지 각 디렉터리의 `AGENTS.override.md` → `AGENTS.md` → fallback 이름 |
+| 프로젝트 | `./CLAUDE.md` 또는 `./.claude/CLAUDE.md`, 개인용 `./CLAUDE.local.md`(gitignore). **셋 다 없으면 `AGENTS.md`를 읽음**(2.1.277부터, 아래) | 프로젝트 루트(git root)부터 cwd까지 각 디렉터리의 `AGENTS.override.md` → `AGENTS.md` → fallback 이름 |
 | 상위 디렉터리 | cwd와 그 **위** 모든 디렉터리의 파일을 시작 시 로드 | 루트→cwd 경로상의 파일만 |
-| 하위 디렉터리 | 시작 시 로드하지 않음. 그 디렉터리의 파일을 **읽을 때** 로드 | 로드하지 않음(cwd 경로 밖). 실습 확인은 3장 |
+| 하위 디렉터리 | 시작 시 로드하지 않음. 그 디렉터리의 파일을 **읽거나 쓰거나 고칠 때** 로드 | 로드하지 않음(cwd 경로 밖). 실습 확인은 3장 |
 | 합치는 방식 | 전부 **연결**(override 아님). 루트 → cwd 순서, 같은 디렉터리에서는 `CLAUDE.local.md`가 뒤 | 루트 → cwd 순서로 연결. "가까운 파일이 뒤에 오므로 앞의 지침을 덮는다" |
-| import | `@path/to/file` — 시작 시 함께 로드, **5단계까지** 재귀, 코드 span 안은 무시. 프로젝트 파일이 작업 디렉터리 밖을 import하면 승인 대화 | 없음 (`@`는 문자 그대로) |
-| 크기 | 4 MiB 초과 파일은 건너뜀. **200줄 미만 권장** | 합계 **32 KiB** (`project_doc_max_bytes`) |
+| import | `@path/to/file` — 시작 시 함께 로드, 다시 import하는 파일은 **최대 4단계까지** 따라감, 코드 span 안은 무시. 프로젝트 파일이 작업 디렉터리 밖을 import하면 승인 대화 | 없음 (`@`는 문자 그대로) |
+| 크기 | 4 MiB 초과 파일은 건너뜀. **200줄 미만 권장.** 작업 중에 로드되는 하위 `CLAUDE.md`와 경로 규칙은 파일당 40,000자(200K 창)를 넘으면 앞부분만 들어감(2.1.309부터) | 합계 **32 KiB** (`project_doc_max_bytes`) |
 | 제외 | `claudeMdExcludes` glob (managed는 제외 불가) | — |
 | 확인 | `/context`의 Memory files, `/memory`, `InstructionsLoaded` hook | — |
 | 성격 | "system prompt 뒤에 **사용자 메시지로** 전달. 강제 아님" | "guidance only, 강제 아님" |
 
-같은 내용을 두 도구에 주려면 `AGENTS.md`를 두고 `CLAUDE.md`에 `@AGENTS.md` 한 줄(또는 symlink)을 두는 것이 문서의 권장이다 [문서 확인]. Gemini CLI는 `GEMINI.md`, Cursor는 `AGENTS.md`(중첩 지원)를 읽는다 [문서 확인 · agent-skills 가이드에서 확인한 범위].
+### `AGENTS.md` 하나로 두 도구에 쓰기
+
+Claude Code는 2.1.277부터 **`CLAUDE.md`가 없으면 `AGENTS.md`를 직접 읽습니다** [문서 확인 · 2026-12-19]. 그래서 새 프로젝트라면 `AGENTS.md` 하나로 충분합니다.
+
+| 프로젝트 상태 | Claude Code가 읽는 것 | 할 일 |
+| --- | --- | --- |
+| `AGENTS.md`만 있음 | `AGENTS.md` | 없음 |
+| `CLAUDE.md`와 `AGENTS.md`가 함께 있음 | **`CLAUDE.md`만** | `CLAUDE.md`에 `@AGENTS.md` 한 줄을 넣거나, `/config`의 Project instructions를 `claude-md-and-agents-md`로 바꿈 |
+| `AGENTS.md`에 개인용 `CLAUDE.local.md`를 추가함 | **`CLAUDE.local.md`만** | 위와 같은 설정을 켬. 모르고 추가하면 팀 규칙이 조용히 빠짐 |
+| 2.1.277보다 오래된 Claude Code를 쓰는 팀원이 있음 | 그 사람은 `CLAUDE.md`만 | `@AGENTS.md` 한 줄짜리 `CLAUDE.md`를 유지 |
+
+"함께 있음"은 작업 디렉터리와 그 위 디렉터리를 모두 봅니다. 상위 폴더에 `CLAUDE.md`가 하나라도 있으면 `AGENTS.md`는 자동으로 읽히지 않습니다. 사용자 레벨 `~/.claude/CLAUDE.md`와 `.claude/rules/`는 이 판단에 들어가지 않고 `AGENTS.md`와 함께 로드됩니다. 실제로 무엇이 로드됐는지는 `/context`의 Memory files에서 확인합니다.
+
+Codex 쪽은 바뀌지 않았습니다. Codex CLI 0.179.0에서 모델에 보낼 입력을 출력해 보니, 루트에서는 루트 `AGENTS.md`만, `src/`에서는 루트와 `src/AGENTS.md`가 함께 들어갔고 `@docs/RULES.md`는 문자 그대로 남았습니다 [실행 검증 · 2026-12-19]. 같은 확인을 `codex debug prompt-input "아무 요청"`으로 할 수 있으며 모델은 호출하지 않습니다.
+
+Gemini CLI는 `GEMINI.md`, Cursor는 `AGENTS.md`(중첩 지원)를 읽는다 [문서 확인 · agent-skills 가이드에서 확인한 범위].
 
 ## 2. 로드는 됐는데 지켜지지 않는 이유
 

@@ -57,7 +57,7 @@ Python 함수를 읽을 수 있으면 실습까지 진행할 수 있습니다. [
 ## 가이드 작성 중 직접 확인한 검증 기록
 
 최초 작성 환경은 macOS, Python 3.14, `mcp==2.1.1`, Claude Code 2.1.251, Codex CLI 0.144.1, 2026-08-30입니다.
-2026-09-02에 MCP 규격과 현재 도구 문서를 다시 확인했습니다. 세부는 [`VALIDATION.md`](VALIDATION.md)에 있습니다.
+2026-09-02에 MCP 규격과 현재 도구 문서를 다시 확인했습니다. 2026-12-19에는 같은 문서를 다시 대조하고 실습 서버를 `mcp` 2.4.0으로 실행했습니다. 세부는 [`VALIDATION.md`](VALIDATION.md)에 있습니다.
 
 - 규격 필드만 쓴 stdio 서버가 두 도구에서 등록·호출됐습니다. Claude Code는 project scope `.mcp.json`을 `-p`에서 승인 없이 로드했습니다.
 - 2026-08-30에는 `.mcp.json`의 `${CLAUDE_PROJECT_DIR}` 단독 사용이 연결에 실패했습니다. 현재 문서는 project/user scope에서

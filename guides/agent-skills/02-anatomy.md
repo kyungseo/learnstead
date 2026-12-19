@@ -45,8 +45,8 @@ allowed-tools: Bash(python3 *)             # 선택 · 실험적
 
 | 필드 | 규칙 | 언제 쓰이나 |
 | --- | --- | --- |
-| `name` | 1~64자, 소문자·숫자·하이픈. 앞뒤·연속 하이픈 금지. **폴더 이름과 일치** | 호출 이름(`/name`, `$name`), 목록의 키 |
-| `description` | 1~1024자, 비어 있으면 안 됨 | **이름과 함께 초기 목록에 들어가는 정보.** 모델이 "이 skill을 지금 쓸까"를 판단하는 근거 |
+| `name` | 1~64자, 소문자·숫자·하이픈. 앞뒤·연속 하이픈 금지. **폴더 이름과 일치** | 호출 이름(`/name`, `$name`), 목록의 키. Codex CLI에서는 모델이 skill을 고르는 근거 |
+| `description` | 1~1024자, 비어 있으면 안 됨 | **이름과 함께 초기 목록에 들어가는 정보.** 모델이 "이 skill을 지금 쓸까"를 판단하는 근거. Codex CLI는 0.176.0부터 기본 목록에서 뺌 |
 | `license` | 자유 텍스트 또는 파일명 | 배포·공개 시 |
 | `compatibility` | 1~500자 | 필요한 런타임·패키지·네트워크를 사람과 모델에게 알림 |
 | `metadata` | 문자열 키-값 | 버전, 작성자 등. 도구가 해석하지 않음 |
@@ -54,9 +54,11 @@ allowed-tools: Bash(python3 *)             # 선택 · 실험적
 
 여기서 가장 중요한 한 줄은 `description`입니다. 본문이 아무리 좋아도 description이 요청과 맞지 않으면 모델은 skill을 열어 보지 않습니다. 반대로 description이 너무 넓으면 관련 없는 요청에도 열립니다. 실습에서 description을 "문서·회의록·노트를 읽고 정리한다. 요약… 전반에 사용한다"로 넓혔더니 "세 문장으로 요약해 줘"라는 요청에 3회 모두 skill이 호출됐고, 그중 한 번은 모델이 "description은 요약이라는데 본문은 요약을 금지한다"며 불일치를 지적했습니다 [실행 검증 · 실습 02]. description은 **무엇을 하는지 + 언제 쓰는지 + 언제 쓰지 않는지** 세 부분으로 씁니다.
 
+`name`도 같은 기준으로 짓습니다. Codex CLI는 모델에게 이름만 먼저 보여 주므로, 공식 문서는 `release`보다 `write-release-notes`처럼 **할 일이 드러나는 이름을** 권합니다 [문서 확인 · 2026-12-19].
+
 ### 도구별 확장 필드
 
-규격 밖의 필드는 도구가 제각기 더합니다. Claude Code는 `disable-model-invocation`, `user-invocable`, `context: fork`, `paths`, `hooks` 같은 확장 필드를 읽고, Cursor는 `paths`·`disable-model-invocation`을, Codex는 별도 파일(`agents/openai.yaml`)에 표시 정보와 호출 정책을 둡니다 [문서 확인]. 어떤 도구가 어떤 확장을 읽는지는 [`04-tool-differences.md`](04-tool-differences.md)에 정리했습니다. 여러 도구에서 쓸 skill은 **Agent Skills 규격 안에서 먼저 작성하고**, 실제로 필요한 기능만 도구별 adapter에 둡니다.
+규격 밖의 필드는 도구가 제각기 더합니다. Claude Code는 `when_to_use`, `disable-model-invocation`, `user-invocable`, `context: fork`, `paths`, `hooks` 같은 확장 필드를 읽고, Cursor는 `paths`·`disable-model-invocation`을, Codex는 별도 파일(`agents/openai.yaml`)에 표시 정보와 호출 정책을 둡니다 [문서 확인]. 어떤 도구가 어떤 확장을 읽는지는 [`04-tool-differences.md`](04-tool-differences.md)에 정리했습니다. 여러 도구에서 쓸 skill은 **Agent Skills 규격 안에서 먼저 작성하고**, 실제로 필요한 기능만 도구별 adapter에 둡니다.
 
 ## 3. 본문 — 모델이 읽고 따르는 절차
 

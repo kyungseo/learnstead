@@ -13,10 +13,10 @@
 | **주의 예산 / context rot** | 컨텍스트가 길수록 그 안의 정보를 정확히 꺼내는 능력이 떨어지는 현상 | 01 |
 | **진입 지시문** | 세션 시작 시 항상 로드되는 파일. `CLAUDE.md`·`AGENTS.md`·`GEMINI.md` | 02 |
 | **계층·연결(concatenation)** | 조직·사용자·프로젝트·하위 파일을 덮어쓰지 않고 순서대로 이어 붙이는 방식 | 02 |
-| **`@import`** | Claude Code에서 다른 파일을 시작 시 함께 로드하는 문법. 5단계 재귀 | 02, 03 |
+| **`@import`** | Claude Code에서 다른 파일을 시작 시 함께 로드하는 문법. 최대 4단계까지 따라감 | 02, 03 |
 | **`project_doc_max_bytes`** | Codex의 지시문 합계 상한(기본 32 KiB) | 02 |
 | **경로 조건 규칙** | `.claude/rules/*.md`의 `paths:` glob. 매칭 파일을 읽을 때 로드 | 03 |
-| **하위 디렉터리 지시문** | Claude: 그 디렉터리 파일을 읽을 때 로드 / Codex: cwd가 그 아래일 때만 | 03 |
+| **하위 디렉터리 지시문** | Claude: 그 디렉터리 파일을 읽거나 쓰거나 고칠 때 로드 / Codex: cwd가 그 아래일 때만 | 03 |
 | **pointer** | "X를 보라"는 문장. 모델에 읽기를 요청하며, 도구의 자동 로드를 보장하지는 않음 | 03 |
 | **local memory** | 에이전트가 작업에서 배운 내용을 사용자 장비에 저장하는 기능. Claude Code는 auto memory를 제공하고 Codex는 opt-in local memory를 지원 | 04 |
 | **structured note-taking** | 에이전트가 진행 상황을 컨텍스트 밖 파일에 적고 리셋 뒤 이어 가는 기법 | 04 |

@@ -11,7 +11,7 @@
 | 날짜 | 2026-09-06 |
 | OS · Python | macOS(Apple M4 Pro 24GB), Python 3.14 (표준 라이브러리만) |
 | Claude Code | 2.1.263, s01·s02·s04는 claude-fable-5-1, s02-delegate-explicit도 Fable 5.1, s03·s04-cross-review는 Opus 5(`CLAUDE_MODEL=opus`, subagent는 메인이 고른 Sonnet 5로 실행됨), `claude -p --output-format stream-json --verbose --max-budget-usd 3`, `--disallowedTools Agent`(직접 시나리오), 프로젝트 `.claude/agents/` |
-| Codex CLI | 0.153.4, `codex exec --json --sandbox workspace-write|read-only -C <실행 폴더> </dev/null`, 프로젝트 `.codex/agents/`. 모델은 지정하지 않아 계정 기본값이 쓰였고 rollout의 `turn_context`로 확인한 실제 값은 **`gpt-6-astra`·reasoning `medium`**(전 시나리오), 단 `s01-task-direct` 3회만 `gpt-5.6-sol`·`high`(실행 사이에 계정 기본값이 바뀐 것으로 보임). 같은 조건으로 돌리려면 `CODEX_MODEL=gpt-6-astra CODEX_EFFORT=medium` |
+| Codex CLI | 0.153.4, `codex exec --json --sandbox workspace-write\|read-only -C <실행 폴더> </dev/null`, 프로젝트 `.codex/agents/`. 모델은 지정하지 않아 계정 기본값이 쓰였고 rollout의 `turn_context`로 확인한 실제 값은 **`gpt-6-astra`·reasoning `medium`**(전 시나리오), 단 `s01-task-direct` 3회만 `gpt-5.6-sol`·`high`(실행 사이에 계정 기본값이 바뀐 것으로 보임). 같은 조건으로 돌리려면 `CODEX_MODEL=gpt-6-astra CODEX_EFFORT=medium` |
 | git | worktree 시나리오는 `git worktree add ../wt-x -b task-x` |
 
 각 시나리오를 도구당 3회 실행했습니다. 표본이 작으므로 중앙값과 회차별 값을 함께 적습니다.

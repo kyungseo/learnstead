@@ -81,7 +81,7 @@
 LangGraph·CrewAI·Microsoft Agent Framework·OpenAI Agents SDK 같은 도구가 이 패턴들을 부품으로 제공합니다. 다만 핵심 호출 흐름은 짧은 코드로도 표현할 수 있습니다. 입력 검증·실패 처리·통계·중단 조건을 갖추는 코드는 별도로 필요합니다. 이 가이드의 실습은 전부 `openai` SDK만 씁니다. `[해석]`
 
 `[자료 확인 · 2026-08-30]` — 2026년 기준 여러 프레임워크가 subagent·handoff·router를 직접 구성할 수 있는 기능을 제공하지만, 이름과 API가
-빠르게 바뀝니다. 한때 대표 예시였던 AutoGen은 Microsoft Agent Framework로, OpenAI Swarm은 Agents SDK로 대체됐습니다 — 이름을 외우지 마세요. 각 패턴의 역할과 실행 흐름을 이해하면 다른 도구에서도 대응하는 기능을 찾기 쉽습니다.
+빠르게 바뀝니다. 한때 대표 예시였던 AutoGen은 Microsoft Agent Framework로 대체된 뒤 저장소가 보관 처리(archived)돼 더는 관리되지 않고, OpenAI Swarm은 Agents SDK로 대체됐습니다 `[문서 확인 · 2026-12-19]` — 이름을 외우지 마세요. 각 패턴의 역할과 실행 흐름을 이해하면 다른 도구에서도 대응하는 기능을 찾기 쉽습니다.
 
 
 ## 이 장을 끝내면

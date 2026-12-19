@@ -14,10 +14,10 @@
 
 | 층 | 언제 | 파일 (Claude Code / Codex) | 압축 후 |
 | --- | --- | --- | --- |
-| 진입 지시문 | 항상 | `CLAUDE.md`(+`@import`, `.claude/rules` 무조건) / `AGENTS.md`(루트→cwd 연결, 32 KiB) | 재주입 |
+| 진입 지시문 | 항상 | `CLAUDE.md`(+`@import`, `.claude/rules` 무조건. 없으면 `AGENTS.md`, 2.1.277부터) / `AGENTS.md`(루트→cwd 연결, 32 KiB) | 재주입 |
 | 조건부 | 파일 읽을 때·cwd·호출 | `.claude/rules` `paths` · 하위 `CLAUDE.md` · skill / 하위 `AGENTS.md`(cwd만) · skill | 재읽기 시 |
 | memory | 색인 먼저, 본문 필요 시 | Claude Code auto memory / Codex opt-in local memory | 제품별로 확인 |
-| 동적 | 작업 중 | Read·Grep·MCP·RAG·서브에이전트 요약 | Claude Code는 일부 재주입, 제품별로 다름 |
+| 동적 | 작업 중 | Read·Grep·MCP·RAG·서브에이전트 요약 | Claude Code는 최근 고친 파일 5개의 경로만 남김, 제품별로 다름 |
 
 ## 실측 (규칙 5개 × 3회, 15점)
 
