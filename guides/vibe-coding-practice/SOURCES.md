@@ -21,9 +21,9 @@
 | GitHub 공개 범위 | Private/Public 선택과 변경 | [GitHub Docs — Repositories](https://docs.github.com/repositories) | 문서 확인 |
 | GitHub Secret scanning | 알려진 Secret 형식 탐지 범위와 한계 | [GitHub Docs — About secret scanning](https://docs.github.com/code-security/secret-scanning/introduction/about-secret-scanning) | 문서 확인 |
 | 컨텍스트 창의 크기 | 모델이 선언한 창과 runtime이 적용한 창이 다를 수 있음 | [Local LLM을 내 프로그램에 연결하기 04 §2](../local-llm-app-integration/04-parameters-and-context.md) (자체 가이드, 실행 검증 포함) | 문서 확인 |
-| 창이 찼을 때의 동작 — 자동 요약(compaction) | 여러 AI 코딩 도구가 창이 차기 전 앞부분을 요약해 압축함 | [Claude Code — context window](https://code.claude.com/docs/en/context-window) · [Cursor — summarization](https://docs.cursor.com/en/agent/chat/summarization) | 자료 확인 |
+| 창이 찼을 때의 동작 — 자동 요약(compaction) | 여러 AI 코딩 도구가 창이 차기 전 앞부분을 요약해 압축함 | [Claude Code — context window](https://code.claude.com/docs/en/context-window) · [Cursor(현재 Grok Build) — context](https://docs.grok.com/build/agents-window/learn/context) | 자료 확인 |
 | 창이 찼을 때의 동작 — 오류 | 모델을 직접 호출하면 입력이 너무 길다는 오류가 남 | 공개 이슈 사례 ([claude-code#57296](https://github.com/anthropics/claude-code/issues/57296)) | 자료 확인 |
-| 규칙 파일 자동 읽기 | 프로젝트 폴더의 규칙 파일을 대화 시작 시 자동으로 읽는 기능 | [Claude Code — memory](https://code.claude.com/docs/en/memory) · [Cursor — rules](https://docs.cursor.com/en/context/rules) | 문서 확인 |
+| 규칙 파일 자동 읽기 | 프로젝트 폴더의 규칙 파일을 대화 시작 시 자동으로 읽는 기능 | [Claude Code — memory](https://code.claude.com/docs/en/memory) · [Cursor(현재 Grok Build) — rules](https://docs.grok.com/build/agents-window/rules) | 문서 확인 |
 
 ## 웹앱 구조와 개발·배포 도구
 
