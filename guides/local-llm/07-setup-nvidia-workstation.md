@@ -8,7 +8,7 @@ GPU를 붙인 데스크톱·워크스테이션(Linux 또는 Windows+WSL2)에서 
 
 
 > **검증 상태:** 공식 문서를 대조했지만 **이 가이드 작성 환경에서는 실행하지 않았다.** 설치 전
-> [검증 기록](VALIDATION.md)에서 runtime·driver별 확인 범위를 먼저 확인한다. `[문서 확인 · 2026-08-10]`
+> [검증 기록](VALIDATION.md)에서 runtime·driver별 확인 범위를 먼저 확인한다. `[문서 확인 · 2026-12-19]`
 
 ---
 
@@ -47,7 +47,7 @@ nvcc --version
 | 상황 | 필요한 것 |
 | --- | --- |
 | Linux | NVIDIA 독점 드라이버. 배포판 패키지 관리자 경로 권장 |
-| Windows | **WSL2**(Windows 안의 Linux 환경) + **Windows용** NVIDIA 드라이버. WSL 안에 드라이버를 또 설치하지 않는다 — 단, **CUDA 툴킷이 필요한 경로라면 WSL 안에 툴킷은 설치**해야 한다 `[자료 확인 · 2026-08-10]` |
+| Windows | **WSL2**(Windows 안의 Linux 환경) + **Windows용** NVIDIA 드라이버. WSL 안에 드라이버를 또 설치하지 않는다 — 단, **CUDA 툴킷이 필요한 경로라면 WSL 안에 툴킷은 설치**해야 한다 `[문서 확인 · 2026-12-19]` |
 | 컨테이너 사용 | NVIDIA Container Toolkit (`--gpus all`로 컨테이너에 GPU를 노출하는 구성요소) |
 
 ### 경로별 필요 조건 — 전부 다 깔 필요 없다
@@ -55,7 +55,8 @@ nvcc --version
 | 경로 | 드라이버 | 빌드 도구(cmake·컴파일러) | CUDA 툴킷(`nvcc`) | Python |
 | --- | --- | --- | --- | --- |
 | A. Ollama | 필요 | — | — | — |
-| B. llama.cpp 빌드 | 필요 | **필요** | **필요** | — |
+| B. llama.cpp — conda-forge 패키지 | 필요 | — | — | — (conda·mamba·pixi 중 하나 필요) |
+| B. llama.cpp — 직접 빌드 | 필요 | **필요** | **필요** | — |
 | C. vLLM | 필요 | — | (pip 빌드가 필요한 경우만) | **필요** |
 
 ---
@@ -71,7 +72,7 @@ ollama run  <model>
 설치 방식과 service 등록 여부는 배포판·WSL 구성·설치 script version에 따라 달라질 수 있다. 설치 뒤 먼저
 `ollama --version`과 service 상태를 확인하고, 서버가 떠 있지 않을 때만 `ollama serve`를 실행한다.
 `curl | sh`가 불편하다면 script를 파일로 내려받아 내용을 확인한 뒤 실행한다([10 §4](10-operations.md)).
-`[문서 확인 · 2026-08-10]`
+`[문서 확인 · 2026-12-19]`
 
 ### ★ 성공 판정
 
@@ -102,8 +103,17 @@ Ollama는 VRAM에 다 안 들어가면 **일부 레이어를 자동으로 CPU/RA
 
 ## 4. 경로 B — llama.cpp (CUDA 빌드)
 
-패키지로 제공되는 llama.cpp가 CUDA 지원 없이 빌드된 경우가 있다. 직접 빌드하면 확실하다.
-**전제:** §2 분기표의 빌드 도구 + CUDA 툴킷. `cmake`가 없다는 에러, `nvcc not found`류 에러는 전제 미충족이다.
+**먼저 패키지로 시도한다.** conda-forge는 Linux와 Windows용 CUDA 빌드를 제공하므로 컴파일하지 않아도 된다.
+`[문서 확인 · 2026-12-19]`
+
+```bash
+conda install -c conda-forge llama.cpp
+```
+
+설치한 뒤 아래 **성공 판정**에서 GPU에 레이어가 올라갔는지 확인한다. CPU 전용으로 설치됐거나, 빌드 옵션을 직접
+정해야 하거나, 방금 추가된 모델 지원이 필요하면 소스에서 빌드한다.
+
+**빌드 전제:** §2 분기표의 빌드 도구 + CUDA 툴킷. `cmake`가 없다는 에러, `nvcc not found`류 에러는 전제 미충족이다.
 
 ```bash
 # 소스를 둘 아무 작업 디렉터리에서 (예: ~/src)
@@ -113,40 +123,42 @@ cmake -B build -DGGML_CUDA=ON
 cmake --build build --config Release -j"$(nproc)"
 ```
 
-**핵심은 `-DGGML_CUDA=ON`이다.** 이것이 빠지면 CPU 전용 바이너리가 나온다. `[자료 확인 · 2026-08-10]`
+**핵심은 `-DGGML_CUDA=ON`이다.** 이것이 빠지면 CPU 전용 바이너리가 나온다. `[문서 확인 · 2026-12-19]`
 (`-j`에 숫자 없이 쓰면 무제한 병렬이라 메모리 부족으로 빌드가 죽을 수 있어 `$(nproc)`로 코어 수만큼 제한한다.)
 
 ### 기동
 
-위에서 `cd llama.cpp` 한 디렉터리 기준 경로다.
+소스에서 빌드했다면 `cd llama.cpp` 한 디렉터리를 기준으로 아래처럼 실행한다. 패키지로 설치했다면
+`./build/bin/`을 빼고 `llama-server`만 쓴다.
 
 ```bash
 ./build/bin/llama-server \
   -hf <hf-repo>:<quant-tag> \
-  --jinja \
-  -ngl 99 \
   -c 8192 \
-  --host 0.0.0.0 --port 8080
+  --port 8080
 ```
 
 | 플래그 | 의미 |
 | --- | --- |
-| `-ngl 99` | GPU에 올릴 레이어 수. 최대 99개를 요청하며 전체 적재 여부는 로그로 확인. VRAM이 모자라면 이 값을 낮춘다 |
 | `-c 8192` | 컨텍스트 길이 |
-| `--host 0.0.0.0` | 다른 기기에서의 접속 허용 (로컬 전용이면 생략) |
+| `--port 8080` | 접속 포트. 생략하면 v1.2.0은 9931에 뜬다(예전 버전은 8080) |
+| `-ngl <숫자>` | GPU에 올릴 레이어 수. v1.2.0은 생략하면 자동으로 정한다 |
+| `--host 0.0.0.0` | 다른 기기에서의 접속을 허용할 때만 추가. 인증 없이 열리므로 [10 §4](10-operations.md)의 주의를 먼저 읽는다 |
 
-**`-ngl`이 이 경로의 핵심 튜닝 손잡이다.** `[원리]`
-전부 올리면 가장 빠르고, VRAM이 모자라면 숫자를 낮춰 일부를 CPU에 남긴다 — 위 §3의 오프로딩을 **수동으로 제어**하는 셈이다.
+`[문서 확인 · 2026-12-19]`
+
+**`-ngl`은 자동 배치가 맞지 않을 때 쓰는 튜닝 손잡이다.** 전부 올리면 가장 빠르고, VRAM이 모자라면 숫자를 낮춰
+일부를 CPU에 남긴다 — 위 §3의 오프로딩을 **수동으로 제어**하는 셈이다. `[원리]`
 
 ### ★ 성공 판정
 
-기동 로그에 `offloaded N/N layers to GPU`가 나오고(`0/N`이면 CPU 전용 — 재빌드 확인),
+기동 로그에 `offloaded N/N layers to GPU`가 나오고(`0/N`이면 CPU 전용 — 설치한 패키지나 빌드 옵션 확인),
 `nvidia-smi`에 VRAM 점유가 잡히며, `curl http://localhost:8080/v1/models`가 응답한다.
 
 > 🔧 **한 단계 더 — 빌드·기동 옵션.** `-DCMAKE_CUDA_ARCHITECTURES=<sm>`(내 카드 아키텍처만 지정해
 > 빌드 시간 단축), `-fa on`(Flash Attention — KV 양자화의 전제이기도 하다, [06 §4](06-setup-apple-silicon.md)),
 > `--parallel <N>`(동시 요청 슬롯). 카드가 2장 이상이면 `--split-mode`·`-ts`로 레이어를 카드에 나눌 수
-> 있으나, 그 규모면 [08](08-setup-multi-gpu-server.md)의 vLLM 경로를 먼저 검토한다. `[자료 확인 · 2026-08-10]`
+> 있으나, 그 규모면 [08](08-setup-multi-gpu-server.md)의 vLLM 경로를 먼저 검토한다. `[자료 확인 · 2026-12-19]`
 
 ---
 
@@ -158,27 +170,30 @@ cmake --build build --config Release -j"$(nproc)"
 - 배치 처리(대량 문서 요약 등)를 돌린다
 - 운영 구성을 미리 연습해 둔다
 
-vLLM은 특정 CUDA·PyTorch 버전에 묶이므로 **venv로 격리 설치**한다(경로 D의 venv 설명은 [06 §5](06-setup-apple-silicon.md)와 동일).
+vLLM은 특정 CUDA·PyTorch 버전에 묶이므로 **가상환경에 격리 설치**한다(가상환경 설명은 [06 §5](06-setup-apple-silicon.md)).
+Linux와 Python 3.11~3.14가 필요하고, 공식 문서는 Python 환경 관리 도구인 [uv](https://docs.astral.sh/uv/)를 권한다.
+`--torch-backend=auto`를 붙이면 설치된 NVIDIA 드라이버에 맞는 PyTorch를 골라 준다. `[문서 확인 · 2026-12-19]`
 
 ```bash
-python3 -m venv ~/.venvs/vllm && source ~/.venvs/vllm/bin/activate
-pip install vllm
+uv venv ~/.venvs/vllm --python 3.14 --seed && source ~/.venvs/vllm/bin/activate
+uv pip install vllm --torch-backend=auto
 
-vllm serve <model> \
-  --max-model-len 8192 \
-  --gpu-memory-utilization 0.90
+vllm serve <model> --max-model-len 8192
 ```
 
-| 플래그 | 의미 |
+| 항목 | 의미 |
 | --- | --- |
 | `<model>` | Hugging Face model repository 이름 — local cache에 없으면 내려받는다 |
 | `--max-model-len 8192` | 요청당 컨텍스트 상한 |
-| `--gpu-memory-utilization 0.90` | vLLM이 쓸 VRAM 비율 |
+
+> **예전 자료의 `--gpu-memory-utilization 0.90`은 먼저 빼고 시작한다.** v0.34부터 vLLM은 기동을 마친 뒤 실제로 남은
+> VRAM을 재서 KV 캐시 크기를 정한다. 공식 문서는 같은 GPU를 다른 프로그램과 나눠 쓰는 경우가 아니라면 이 값을
+> 지정하지 말라고 안내한다. `[문서 확인 · 2026-12-19]`
 
 사전 양자화 checkpoint는 model config와 현재 vLLM이 지원하는 방법을 먼저 확인한다. 일부 형식은 자동으로
 인식하지만, model·hardware·vLLM version에 따라 `--quantization` 지정이나 별도 설치가 필요할 수 있다.
 비양자화 model을 load할 때 적용하는 동적 양자화와 사전 양자화 checkpoint는 기동 시간·memory·quality 특성이
-다르므로 같은 것으로 보지 않는다. `[문서 확인 · 2026-08-10]`
+다르므로 같은 것으로 보지 않는다. `[문서 확인 · 2026-12-19]`
 
 ### 세 플래그의 관계 ★
 
@@ -189,19 +204,21 @@ vllm serve <model> \
 
 | 플래그 | 조정 방향 | 효과 |
 | --- | --- | --- |
-| `--gpu-memory-utilization` | 0.85 → 0.95 | vLLM이 쓸 VRAM 총량. 높이면 KV 여유↑, 너무 높이면 OOM |
 | `--max-model-len` | 낮춤 | 요청당 KV 상한↓ → 더 많은 동시 요청 |
 | `--quantization` | awq / fp8 | 가중치↓ → KV에 쓸 공간↑ |
+| `--gpu-memory-utilization` | 기본은 생략. GPU를 나눠 쓸 때만 낮춤 | vLLM이 쓸 VRAM 총량. 낮춘 만큼 KV 캐시가 줄어든다 |
 
-**튜닝 순서:** 먼저 `--max-model-len`을 실제 필요한 값으로 **낮추고**, 그다음 `--gpu-memory-utilization`을 올린다. `[해석]`
+**튜닝 순서:** 먼저 `--max-model-len`을 실제 필요한 값으로 **낮추고**, 그래도 모자라면 더 작은 양자화 checkpoint를
+고른다. 화면 출력이나 다른 프로그램이 같은 GPU를 쓰다가 memory가 부족해지면 그때 `--gpu-memory-utilization`을
+낮춘다. `[해석]`
 
 KV 캐시가 빠듯하면 지원되는 hardware와 model에서 `--kv-cache-dtype fp8`을 검토할 수 있다. 절감 폭과
-quality 영향은 설정에 따라 달라지므로 [03 §7](03-quantization.md)의 절차로 비교한다. `[문서 확인 · 2026-08-10]`
+quality 영향은 설정에 따라 달라지므로 [03 §7](03-quantization.md)의 절차로 비교한다. `[문서 확인 · 2026-12-19]`
 
 > 🔧 **한 단계 더 — 서빙 튜닝 플래그.** `--max-num-seqs`(동시 처리 요청 상한 — "더 많은 동시 요청"을
-> 실제로 정하는 손잡이), `--enable-prefix-caching`(공통 시스템 프롬프트 재사용 시 TTFT 급감),
-> `--swap-space`(KV를 시스템 RAM으로 밀어내는 완충). 측정 없이 돌리지 말고 [10 §1](10-operations.md)로
-> 전후를 잰다. `[자료 확인 · 2026-08-10]`
+> 실제로 정하는 손잡이), `--kv-offloading-size <GiB>`(KV를 시스템 RAM으로 옮겨 두는 공간. v0.18에서 없어진
+> `--swap-space` 대신 검토한다). 공통 시스템 프롬프트를 재사용하는 prefix caching은 기본으로 켜져 있어 따로 켤
+> 필요가 없다. 측정 없이 돌리지 말고 [10 §1](10-operations.md)로 전후를 잰다. `[문서 확인 · 2026-12-19]`
 
 ### 양자화 선택
 
@@ -210,7 +227,7 @@ quality 영향은 설정에 따라 달라지므로 [03 §7](03-quantization.md)�
 | FP8을 지원하는 데이터센터 GPU | FP8 checkpoint 또는 지원되는 동적 FP8을 후보로 두고 BF16과 memory·quality·throughput 비교 |
 | 소비자용 GPU | runtime이 지원하는 AWQ·GPTQ·GGUF 등에서 VRAM과 task quality를 만족하는 checkpoint 선택 |
 
-어느 세대가 FP8을 지원하는지는 GPU 라인업 이야기라 세대교체로 바뀐다 `[변동]` 조회 2026-08-10 — [04 §3.2](04-hardware-tiers.md).
+어느 세대가 FP8을 지원하는지는 GPU 라인업 이야기라 세대교체로 바뀐다 `[변동]` 조회 2026-12-19 — [04 §3.2](04-hardware-tiers.md).
 
 ### ★ 성공 판정
 
@@ -231,9 +248,9 @@ docker run --gpus all \
   -p 8000:8000 \
   --ipc=host \
   vllm/vllm-openai:latest \
-  --model <model> --max-model-len 8192
+  <model> --max-model-len 8192
 ```
-`[자료 확인 · 2026-08-10]`
+`[문서 확인 · 2026-12-19]`
 
 | 옵션 | 왜 필요한가 |
 | --- | --- |
@@ -241,9 +258,10 @@ docker run --gpus all \
 | `-v ~/.cache/huggingface` | **모델 재다운로드 방지.** 수십 GB를 매번 받지 않으려면 필수 |
 | `--ipc=host` (또는 `--shm-size`) | 프로세스 간 공유메모리. 부족할 때의 증상은 [08 §5](08-setup-multi-gpu-server.md) |
 
-> 🔧 **한 단계 더 — 운영을 의식한다면.** 이미지 태그를 `latest` 대신 버전으로 고정(재현성),
+> 🔧 **한 단계 더 — 운영을 의식한다면.** 이미지 태그를 `latest` 대신 `v0.35.0` 같은 버전으로 고정(재현성),
 > `--restart unless-stopped`(재부팅 후 자동 기동), 게이트 모델(Llama 계열 등)은
-> `-e HF_TOKEN=<token>`으로 Hugging Face 토큰을 전달해야 받아진다. `[자료 확인 · 2026-08-10]`
+> `-e HF_TOKEN=<token>`으로 Hugging Face 토큰을 전달해야 받아진다. 컨테이너를 새로 만들 때마다 기동이 오래
+> 걸리면 `-v vllm-cache:/root/.cache/vllm`을 추가해 컴파일 결과를 보존한다. `[자료 확인 · 2026-12-19]`
 
 ---
 
@@ -251,10 +269,11 @@ docker run --gpus all \
 
 | 증상 | 원인 | 대응 |
 | --- | --- | --- |
-| `CUDA out of memory` | 예산 초과 | `--max-model-len` 축소 → `--gpu-memory-utilization` 하향 → 더 강한 양자화 |
-| 로드는 되는데 느림 | CPU 오프로딩 발생 | `nvidia-smi`로 VRAM 점유 확인. `-ngl` 상향 또는 모델 축소 |
+| `CUDA out of memory` | 예산 초과 | `--max-model-len` 축소 → 같은 GPU를 쓰는 다른 프로그램 확인, 필요하면 `--gpu-memory-utilization` 하향 → 더 강한 양자화 |
+| 로드는 되는데 느림 | CPU 오프로딩 발생 | `nvidia-smi`로 VRAM 점유 확인. 컨텍스트나 모델 축소, 직접 정한 `-ngl`이 있다면 상향 |
 | `nvidia-smi`는 되는데 도구가 GPU를 못 봄 | CUDA 런타임·컨테이너 툴킷 누락 | 툴킷 설치 확인, 컨테이너면 `--gpus all` 확인 |
 | 빌드했는데 CPU로만 돔 | `-DGGML_CUDA=ON` 누락 | 재빌드 |
+| llama.cpp 서버는 떴는데 8080에 연결되지 않음 | 새 버전의 기본 포트가 9931 | `--port 8080`을 적거나 기동 로그의 주소로 접속 |
 | 첫 응답만 느림 | prefill·cold load·queue 등 | [10 §1](10-operations.md)의 TTFT 구성요소를 분리 확인 |
 
 ---

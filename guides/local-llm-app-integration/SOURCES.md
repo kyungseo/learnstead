@@ -22,6 +22,7 @@
 | Ollama 운영 | 기본 loopback 주소, `OLLAMA_HOST`, `keep_alive` | [FAQ](https://docs.ollama.com/faq) | 문서 확인 |
 | vLLM | OpenAI 호환 서버, 인증, 구조화 출력과 tool calling 설정 | [OpenAI-compatible server](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/) | 문서 확인 |
 | llama.cpp server | Chat Completions·Responses·Embeddings, API key, JSON schema·tool calling | [llama-server README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | 문서 확인 |
+| llama.cpp 기본 포트 | v1.2.0 `llama-server`의 기본 포트 9931 | [llama-server v1.2.0](https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/server/README.md) | 문서 확인 · 2026-12-19 |
 | LM Studio | OpenAI 호환 endpoint와 structured output·tool use의 현재 범위 | [OpenAI compatibility](https://lmstudio.ai/docs/developer/openai-compat) | 문서 확인 |
 
 ## SDK·프레임워크·프로토콜

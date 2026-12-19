@@ -5,7 +5,7 @@
 <!-- learnstead:nav:end -->
 
 model 목록은 빠르게 낡습니다. 이 장은 순위표 대신 **후보를 안전하게 줄이는 방법**을 설명하고, 마지막에
-2026-08-10 기준의 작은 snapshot만 둡니다.
+2026-12-19 기준의 작은 snapshot만 둡니다.
 
 
 > **검증 상태:** model 이름·tag·license·runtime 지원은 모두 변할 수 있습니다. 내려받기 전에 model card와
@@ -43,7 +43,8 @@ benchmark 순위는 그다음입니다. 높은 평균 점수가 내 한국어 do
 | 다중 GPU | 단일 GPU에 안 들어가는 model | TP/PP와 카드 간 통신 비용([08](08-setup-multi-gpu-server.md)) |
 
 **MoE 주의:** `총 35B / 활성 3B`처럼 표시돼도 weight memory는 총 parameter를 기준으로 잡습니다. 활성
-parameter만 보고 작은 장비에 들어간다고 판단하지 않습니다([02 §3](02-model-anatomy.md)).
+parameter만 보고 작은 장비에 들어간다고 판단하지 않습니다. 이름에 없는 embedding이 더해져 훨씬 커지는 모델도 있으니
+마지막에는 실제 file 크기를 봅니다([02 §3](02-model-anatomy.md)).
 
 ---
 
@@ -101,15 +102,20 @@ license 식별자만 보지 말고 연결된 전문을 읽습니다.
 
 ## 6. 작은 snapshot — 확인 경로를 보여 주는 예
 
-아래는 장기 추천 순위가 아니라 2026-08-10에 **공식 page에서 다시 확인할 후보의 예**입니다. 정확한 tag,
+아래는 장기 추천 순위가 아니라 2026-12-19에 **공식 page에서 확인한 후보의 예**입니다. 정확한 tag,
 file size와 license는 링크된 page를 내려받는 날 다시 확인합니다. `[변동]`
 
-| 후보 | 이 가이드에서의 용도 | 확인할 1차 page |
-| --- | --- | --- |
-| `gemma3:4b` | Ollama 첫 성공 경로. 작은 download로 설치·대화·GPU load 확인 | Ollama Gemma 3 library |
-| `Qwen/Qwen3.6-27B` | 24GB 이상 장비에서 계산해 볼 중형 후보 | Hugging Face model card |
-| `openai/gpt-oss-20b` | MoE·MXFP4 계열을 검토할 때의 후보 | OpenAI 안내와 model card |
-| Gemma 4 계열 | 현재 Gemma의 크기·multimodal 선택지를 검토할 때 | Google Gemma documentation |
+| 후보 | 이 가이드에서의 용도 | Ollama 내려받기 크기 | license | 확인할 1차 page |
+| --- | --- | --- | --- | --- |
+| `gemma3:4b` | 첫 성공 경로. 작은 download로 설치·대화·GPU load 확인 | 3.4GB | Gemma Terms of Use | Ollama Gemma 3 library |
+| `gemma4:e2b` · `gemma4:e4b` | 첫 성공 다음에 써 볼 최신 소형 후보. 이미지 입력 지원 | 4.6~7.5GB · 6.6~9.5GB | Apache 2.0 | Google Gemma 문서, Ollama Gemma 4 library |
+| `gemma4:12b` | 16~24GB 장비에서 계산해 볼 후보 | 7.7~8.0GB | Apache 2.0 | Google Gemma 문서, Ollama Gemma 4 library |
+| `openai/gpt-oss-20b` | MoE·MXFP4 계열을 검토할 때의 후보 | 14GB | Apache 2.0 | model card |
+| `Qwen/Qwen3.8-27B` | 32GB 이상 장비에서 계산해 볼 중형 후보 | 18~19GB | Apache 2.0 | Hugging Face model card |
+| `Qwen/Qwen4-35B-A3B` | 이름보다 file이 훨씬 큰 MoE의 예. 64GB 이상에서 계산 | 37GB | Apache 2.0 | Hugging Face model card |
+
+`[문서 확인 · 2026-12-19]` 이 가운데 실제로 실행한 것은 `gemma3:4b`와 `gemma4:e2b`뿐입니다. 크기가 범위로 적힌
+tag는 장비에 따라 다른 형식이 받아지며, 검증 장비(Apple Silicon)에서 `gemma4:e2b`는 큰 쪽인 7.5GB였습니다.
 
 직접 URL과 확인 결과는 [SOURCES.md](SOURCES.md)의 Source ledger(출처 확인 기록)에 있습니다. snapshot에 새
 model을 추가할 때는 “좋다”는 평가보다 **정확한 식별자·공식 page·확인일·실행 가능 범위**를 먼저 적습니다.

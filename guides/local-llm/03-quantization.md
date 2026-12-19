@@ -13,12 +13,12 @@
 
 | 무엇으로 돌리나 | 무엇을 받나 |
 | --- | --- |
-| Ollama | model library에서 hardware와 version에 맞는 tag를 고르고 `ollama show`로 format·quantization 확인 |
+| Ollama | model library의 기본 tag로 시작. 같은 tag라도 장비에 따라 다른 형식이 받아질 수 있으므로 `ollama show`로 quantization 확인 |
 | LM Studio · llama.cpp | **GGUF `Q4_K_M`를** 첫 후보로 삼고 memory·quality를 실제 task로 확인 |
 | mlx-lm을 직접 쓰는 Mac | **MLX-compatible 4bit**를 첫 후보로 삼고 model card의 conversion·license 확인 |
 | vLLM 등 GPU serving | vLLM의 current support matrix에 있는 original/BF16·FP8·AWQ·compressed-tensors checkpoint 중 hardware와 kernel에 맞는 것 |
 
-`[자료 확인 · 2026-08-10]` — 런타임 자체를 아직 안 골랐다면 [05 스택 지도](05-stack-map.md)부터. 나머지는 이 선택을 이해하고 예외를 판단하기 위한 내용이다.
+`[자료 확인 · 2026-12-19]` — 런타임 자체를 아직 안 골랐다면 [05 스택 지도](05-stack-map.md)부터. 나머지는 이 선택을 이해하고 예외를 판단하기 위한 내용이다.
 
 ---
 
@@ -131,6 +131,7 @@ image처럼 눈으로 바로 비교하기 어려우며, task·language·prompt�
 flowchart TD
     S["어떤 파일을 받을 것인가"]
     Q1{"어떤 런타임을 쓰나"}
+    A0["library의 기본 tag<br/>(받은 뒤 ollama show로 확인)"]
     Q2{"메모리가 빠듯한가"}
     Q3{"GPU가 FP8을 지원하나"}
 
@@ -141,7 +142,8 @@ flowchart TD
     A5["support matrix에 맞는<br/>quantized checkpoint"]
 
     S --> Q1
-    Q1 -->|"Ollama · LM Studio · llama.cpp<br/>(Mac의 Ollama 포함 — 05 §2)"| Q2
+    Q1 -->|"Ollama<br/>(Mac 포함 — 05 §2)"| A0
+    Q1 -->|"LM Studio · llama.cpp"| Q2
     Q1 -->|"mlx-lm 직접 사용"| A3
     Q1 -->|"vLLM · SGLang GPU 서빙"| Q3
     Q2 -->|"예"| A1
@@ -152,7 +154,7 @@ flowchart TD
     classDef ask fill:#e8eef7,stroke:#3b5f9e,color:#12233f
     classDef ans fill:#eef5ec,stroke:#4f8a48,color:#17300f
     class Q1,Q2,Q3 ask
-    class A1,A2,A3,A4,A5 ans
+    class A0,A1,A2,A3,A4,A5 ans
 ```
 
 ### 표로 다시
@@ -171,17 +173,21 @@ flowchart TD
 > 🔧 **한 단계 더 — vLLM 경로의 현행 실무.** vLLM 생태계의 사전 양자화는 AWQ 외에
 > `llm-compressor`(compressed-tensors 형식, W4A16 등)로 만든 체크포인트가 표준으로 자리잡는 흐름이고,
 > Blackwell에서는 NVFP4 체크포인트도 쓰인다. 모델 페이지에서 `-AWQ` 외에 `-W4A16`·`-FP8`·`-NVFP4`
-> suffix를 함께 검색하면 선택지가 넓어진다. `[변동]` 조회 2026-08-10
+> suffix를 함께 검색하면 선택지가 넓어진다. `[변동]` 조회 2026-12-19
 
 ### 실제로 받기 — 세 경로
 
-여기까지가 "무엇을"이었다면, 이제 "어떻게"다. 경로는 셋 중 하나다. `[자료 확인 · 2026-08-10]`
+여기까지가 "무엇을"이었다면, 이제 "어떻게"다. 경로는 셋 중 하나다. `[자료 확인 · 2026-12-19]`
 
 **① Ollama / LM Studio — 파일을 고를 필요가 없는 경로 (권장 시작점)**
 
 ```bash
 ollama pull gemma3:4b          # library 이름:tag. 실제 format은 ollama show로 확인
 ```
+
+같은 tag라도 받는 파일이 장비마다 다를 수 있다. 검증 장비(Apple Silicon)에서 `gemma4:e2b`는 MLX용 `nvfp4` 형식
+7.5GB로 받아졌지만, library에는 이 tag의 크기가 4.6~7.5GB로 적혀 있다. 디스크가 빠듯하면 `gemma4:e2b-it-q4_K_M`처럼
+형식까지 적힌 tag(4.6GB)를 고른다. `[부분 검증 · 2026-12-19]`
 
 LM Studio는 앱 내 검색에서 모델명을 치면 양자화별 목록과 "내 장비에 맞는가" 표시가 뜬다.
 이 경로에서는 이 문서의 지식이 "**목록에서 어느 줄을 고를까**"에 쓰인다.
@@ -199,8 +205,11 @@ LM Studio는 앱 내 검색에서 모델명을 치면 양자화별 목록과 "�
 ```
 
 ```bash
-huggingface-cli download <배포자>/<모델명>-GGUF <파일명>.gguf --local-dir ./models
+hf download <배포자>/<모델명>-GGUF <파일명>.gguf --local-dir ./models
 ```
+
+`hf`는 `huggingface_hub` 패키지에 들어 있는 명령이다. 예전 자료에 나오는 `huggingface-cli`가 이 이름으로 바뀌었다.
+`[문서 확인 · 2026-12-19]`
 
 **누구의 quantization을 받는가:** model 제작사가 배포한 file 또는 model card에서 provenance·base revision·
 quantization 방법·license를 확인할 수 있는 배포를 우선합니다. account의 인지도만으로 file integrity와 quality를
@@ -212,7 +221,7 @@ quantization 방법·license를 확인할 수 있는 배포를 우선합니다. 
 **③ safetensors 디렉터리 통째로 — vLLM·mlx-lm 경로**
 
 GGUF와 달리 단일 파일이 아니다. `config.json`·토크나이저까지 **디렉터리 전체**가 필요하므로
-개별 파일이 아니라 repo 단위로 받는다 (`huggingface-cli download <repo> --local-dir ...`).
+개별 파일이 아니라 repo 단위로 받는다 (`hf download <repo> --local-dir ...`).
 vLLM은 HF repo 이름을 주면 자동으로 받아 준다 ([07 §5](07-setup-nvidia-workstation.md)).
 
 ---
@@ -234,11 +243,11 @@ vLLM은 HF repo 이름을 주면 자동으로 받아 준다 ([07 §5](07-setup-n
 
 가중치를 4bit로 줄여도 KV 캐시는 대개 FP16으로 남는다. 긴 컨텍스트에서는 이쪽이 병목이 된다([02 §5](02-model-anatomy.md)).
 여러 runtime은 **KV cache 자체를 FP8/INT8 계열로 양자화**하는 option을 제공합니다. bit 폭만 보면 큰 절감이
-가능하지만 실제 memory와 quality 변화는 backend와 model에서 측정합니다. `[문서 확인 · 2026-08-10]`
+가능하지만 실제 memory와 quality 변화는 backend와 model에서 측정합니다. `[문서 확인 · 2026-12-19]`
 
 - llama.cpp: `--cache-type-k` / `--cache-type-v` 플래그
-- Ollama: 환경변수 `OLLAMA_KV_CACHE_TYPE` (플래그가 아니라 환경변수다)
-- vLLM: `--kv-cache-dtype fp8`
+- Ollama: 환경변수 `OLLAMA_KV_CACHE_TYPE` (플래그가 아니라 환경변수다). 기본값은 `f16`이고, 낮출 때는 `q8_0`부터 시험하도록 안내한다
+- vLLM: `--kv-cache-dtype fp8`. 공식 문서는 정확도를 위해 calibration을 거친 checkpoint를 권장한다
 
 **언제 쓰나:** model은 들어가는데 context에서 memory가 부족할 때입니다. 적용 전후에 peak memory와 실제 task
 quality를 함께 비교합니다. `[해석]`
@@ -246,7 +255,7 @@ quality를 함께 비교합니다. `[해석]`
 
 > 🔧 **한 단계 더 — 어느 단계까지 낮추나.** `q8_0`과 `q4_0`의 memory·quality 차이는 model과 긴 context를
 > 포함한 실제 prompt set으로 비교합니다. llama.cpp의 K/V cache type과 Flash Attention 관계는 version에 따라
-> 바뀔 수 있으므로 현재 `--help`와 공식 문서를 확인합니다. `[자료 확인 · 2026-08-10]`
+> 바뀔 수 있으므로 현재 `--help`와 공식 문서를 확인합니다. `[자료 확인 · 2026-12-19]`
 
 <!-- learnstead:footer:start -->
 

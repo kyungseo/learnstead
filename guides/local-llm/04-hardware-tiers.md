@@ -71,11 +71,12 @@ context와 속도가 확보되는 것은 아닙니다.
 
 | 경로 | 공식 사양에서 확인한 예 | 계산에 쓰는 값 |
 | --- | --- | --- |
-| Apple unified memory | Mac Studio의 M4 Max는 구성별 최대 128GB·약 410/546GB/s, M3 Ultra는 최대 512GB·약 819GB/s | 실제 chip 구성의 memory·bandwidth |
-| AMD unified memory | Ryzen AI Max+ 395는 제품별 최대 128GB와 약 256GB/s memory bandwidth | system이 GPU에 허용하는 memory와 runtime 지원 |
+| Apple unified memory | Mac Studio의 M5 Max는 구성별 최대 128GB·460/614GB/s, M5 Ultra는 최대 512GB·1.2TB/s | 실제 chip 구성의 memory·bandwidth |
+| AMD unified memory | Ryzen AI Max+ 395는 최대 128GB, 256-bit LPDDR5x-8000(계산하면 약 256GB/s). 후속 Ryzen AI Max PRO 400 계열은 최대 192GB로 발표 | system이 GPU에 허용하는 memory와 runtime 지원 |
 | workstation GPU | RTX PRO 6000 Blackwell은 96GB memory와 약 1,792GB/s bandwidth | VRAM, power·form factor와 지원 kernel |
 
-`[문서 확인 · 2026-08-10]` — 사양은 같은 이름 안에서도 configuration·form factor에 따라 달라집니다.
+`[문서 확인 · 2026-12-19]` — 사양은 같은 이름 안에서도 configuration·form factor에 따라 달라집니다. 예를 들어
+M5 Max는 40-core GPU 구성이어야 614GB/s이고, M5 Ultra의 512GB는 80-core GPU 구성에서만 고를 수 있습니다.
 구매나 대여 전 [출처](SOURCES.md)의 official page와 실제 판매 configuration을 다시 확인하고, model 상한은
 제품명이 아니라 [02의 산식](02-model-anatomy.md)으로 계산합니다.
 

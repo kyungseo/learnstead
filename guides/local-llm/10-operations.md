@@ -29,18 +29,23 @@
 ollama run <model> --verbose
 ```
 
-`--verbose`가 끝에 출력하는 통계와 위 두 지표의 대응: `[자료 확인 · 2026-08-10]`
+`--verbose`가 끝에 출력하는 통계와 위 두 지표의 대응: `[실행 검증 · 2026-12-19]`
 
 | 출력 항목 | 무엇인가 |
 | --- | --- |
 | `eval rate` | **② TPS** — 생성(decode) 속도. "빠르다/느리다"의 그 숫자 |
 | `prompt eval rate` | prefill 처리 속도. TTFT에는 model load·queue·network 등도 포함될 수 있다 |
 | `prompt eval count` / `eval count` | 입력 / 생성 토큰 수 |
+| `load duration` | 모델을 메모리에 올리는 데 걸린 시간. 이미 올라와 있으면 거의 0이다 |
+
+같은 질문을 되풀이하면 이미 처리한 입력을 재사용해 `prompt eval rate`가 비현실적으로 크게 나올 수 있다. 검증
+장비에서도 `gemma4:e2b`에 같은 질문을 두 번 하자 둘째 값이 초당 6만 token을 넘었다. 입력 처리 속도를 비교할 때는
+매번 다른 prompt를 쓴다. `[실행 검증 · 2026-12-19]`
 
 ```bash
-# llama.cpp 내장 벤치마크 — .gguf 파일 실물 경로가 필요하다.
-# llama-server를 -hf로 썼다면 파일은 llama.cpp 캐시(~/Library/Caches/llama.cpp 또는
-# ~/.cache/llama.cpp)에 받아져 있다. huggingface-cli로 받았다면 그 경로를 준다.
+# llama.cpp 내장 벤치마크 — llama-server에서 쓴 저장소 이름을 그대로 줄 수 있다.
+llama-bench -hf <hf-repo>:<quant-tag>
+# 따로 내려받은 .gguf 파일이 있다면 경로를 준다.
 llama-bench -m <model.gguf>
 
 # API로 총 소요시간을 직접 재기
@@ -48,7 +53,7 @@ curl -w "\n총 소요: %{time_total}s\n" http://localhost:11434/v1/chat/completi
   -H "Content-Type: application/json" \
   -d '{"model":"<model>","messages":[{"role":"user","content":"1+1?"}]}'
 ```
-`[자료 확인 · 2026-08-10]`
+`[문서 확인 · 2026-12-19]`
 
 **비교할 때의 원칙:** 같은 모델·같은 양자화·같은 컨텍스트 길이·같은 프롬프트로만 비교한다.
 공개 벤치마크 수치를 내 장비 수치와 직접 비교하면 대개 조건이 달라 무의미하다. `[해석]`
@@ -76,11 +81,11 @@ context length는 memory 문제를 줄이는 중요한 손잡이입니다([02 §
 | vLLM | `--max-model-len 4096` |
 | LM Studio | 모델 로드 설정 화면의 컨텍스트 슬라이더 |
 
-`[자료 확인 · 2026-08-10]`
+`[자료 확인 · 2026-12-19]`
 
 **설정 원칙:** `[해석]`
 
-1. **실제 필요한 길이로 낮춘다.** 도구 기본값은 대개 크게 잡혀 있다
+1. **실제 필요한 길이로 맞춘다.** 도구 기본값은 믿을 기준이 아니다. Ollama는 GPU memory가 작으면 4K로 짧게 잡고, llama.cpp와 vLLM은 따로 정하지 않으면 모델의 상한에서 시작한다
 2. 길이가 꼭 필요하면 **KV 캐시 양자화**를 켠다([03 §7](03-quantization.md))
 3. 그래도 안 되면 **모델을 한 단계 줄인다** — 큰 모델을 짧은 컨텍스트로 쓰는 것보다 작은 모델을 긴 컨텍스트로 쓰는 편이 나은 작업이 많다
 
@@ -166,9 +171,12 @@ print(resp.choices[0].message.content)
 | 기본 포트 | 런타임 |
 | --- | --- |
 | 11434 | Ollama |
-| 8080 | llama.cpp `llama-server` (기본값) · [06 §5](06-setup-apple-silicon.md)의 `mlx_lm.server` 예시(명시 지정) |
+| 9931 | llama.cpp `llama-server` v1.2.0의 기본값. 예전 버전은 8080이었으므로 이 가이드의 명령은 `--port 8080`을 직접 적는다 |
+| 8080 | `mlx_lm.server` |
 | 8000 | vLLM |
 | 1234 | LM Studio Local Server |
+
+`[문서 확인 · 2026-12-19]`
 
 호환되는 chat completion 범위에서는 client 구조를 재사용할 수 있습니다. 하지만 `base_url`만 바꾸면 완전히
 같이 동작한다고 가정하지 말고 model name, authentication, message field, tool calling, structured output,
@@ -187,13 +195,19 @@ error와 token accounting을 integration test로 확인합니다. `[원리]`
 
 | 항목 | 내용 |
 | --- | --- |
-| **디스크** | 모델 파일이 빠르게 쌓인다. 수십~수백 GB. **먼저 `ollama list`와 `du -sh ~/.ollama ~/.cache/huggingface`로 현황을 보고**, 안 쓰는 모델을 삭제한다(`ollama rm <model>`) |
+| **디스크** | 모델 파일이 빠르게 쌓인다. 수십~수백 GB. **먼저 `ollama list`와 `du -sh ~/.ollama ~/.cache/huggingface`로 현황을 보고**, 안 쓰는 모델을 삭제한다(`ollama rm <model>`). Ollama를 0.40보다 낮은 버전에서 올렸다면 변환 전 원본도 당분간 남는다([06 §2](06-setup-apple-silicon.md)) |
 | **캐시 위치** | 기본 캐시 경로(`~/.ollama`, `~/.cache/huggingface`)를 용량 있는 볼륨으로 옮기는 것을 검토 — Ollama는 `OLLAMA_MODELS` 환경변수([06 §2](06-setup-apple-silicon.md) 팁) |
 | **버전 고정** | 자동 업데이트로 기본값이 바뀌어 동작이 달라질 수 있다. 재현이 중요하면 버전을 기록 |
 | **모델 세대교체** | 새 model로 바꾸기 전 기존 evaluation set을 다시 돌리고, 변경 이유·결과를 남긴다 ([09 §7](09-model-landscape.md)) |
-| **기밀 데이터** | 로컬이라도 프롬프트·출력이 로그·캐시에 남을 수 있다. 민감 데이터를 다룬다면 로그 정책을 확인 |
+| **기밀 데이터** | 로컬이라도 프롬프트·출력이 로그·캐시에 남을 수 있다. 민감 데이터를 다룬다면 로그 정책과 아래 대화 캐시 설정을 확인 |
 
 `[해석]`
+
+> **Mac의 Ollama는 대화 상태를 디스크에 저장할 수 있습니다.** 0.40.22부터 MLX engine은 쉬고 있는 대화의 처리
+> 상태(KV cache)를 디스크에 옮겨 두고, 모델을 내리거나 Ollama를 다시 시작한 뒤에도 이어서 씁니다. 쓰지 않은 대화는
+> 24시간 뒤 만료되고, 최대 크기는 디스크 전체의 10%입니다. 민감한 내용을 다루거나 디스크가 빠듯하면 서버를 시작하기
+> 전에 `OLLAMA_KV_CACHE_DISK_SIZE=0`을 설정해 끕니다. 보관 시간은 `OLLAMA_KV_CACHE_DISK_TTL`, 위치는
+> `OLLAMA_KV_CACHE_DIR`로 바꿉니다. `[문서 확인 · 2026-12-19]`
 
 > 🔧 **한 단계 더 — "돌아가는 상태"를 재현 가능하게.** ① 모델은 이름이 아니라 **다이제스트**로 기록한다
 > (`ollama list`의 ID와 `ollama show <model>`의 세부 정보 — 같은 tag가 바뀌는 문제를 추적) ② 서버를
