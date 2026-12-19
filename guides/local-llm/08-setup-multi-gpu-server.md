@@ -12,7 +12,8 @@
 > **조직이 그것을 운영하는 법**(게이트웨이·마스킹·라우팅·용량계획·관측·거버넌스)은 다루지 않는다 — 포인터는 §8.
 
 > **검증 상태:** 공식 문서를 대조했지만 **다중 GPU에서 실행하지 않았다.** version별 flag와 metric 이름은
-> [검증 기록](VALIDATION.md)과 현재 vLLM 문서를 함께 확인한다. `[문서 확인 · 2026-08-10]`
+> [검증 기록](VALIDATION.md)과 현재 vLLM 문서를 함께 확인한다. 이 장은 vLLM v0.35.0 문서를 기준으로 한다.
+> `[문서 확인 · 2026-12-19]`
 
 ---
 
@@ -64,9 +65,9 @@ TP·PP·통신 topology 개념을 쓰지만 flag와 제약이 같다고 가정�
       TP=3, TP=6 → 기동 실패
 ```
 
-GPU 수와 head 수가 맞지 않거나 카드별 VRAM이 고르지 않으면 PP 또는 TP+PP 조합을 검토한다. 예를 들어
-6장은 TP 2 × `--pipeline-parallel-size 3`처럼 구성할 수 있지만, 실제 지원 여부와 memory balance는 현재
-vLLM 문서와 기동 log로 확인한다. `[문서 확인 · 2026-08-10]`
+GPU 수와 head 수가 맞지 않으면 PP를 먼저 검토한다. vLLM 문서는 GPU 수로 model이 고르게 나눠지지 않을 때
+`--tensor-parallel-size 1`과 `--pipeline-parallel-size <GPU 수>`를 쓰라고 안내한다. TP와 PP를 함께 쓰는 구성(예:
+6장을 TP 2 × PP 3)도 가능하지만, 실제 지원 여부와 memory balance는 기동 log로 확인한다. `[문서 확인 · 2026-12-19]`
 
 > 🔧 **한 단계 더 — 실제로 먼저 걸리는 것은 KV 헤드 수다.** GQA 모델은 KV 헤드가 훨씬 적어서
 > (예: 쿼리 헤드 64, KV 헤드 8 — [02 §5](02-model-anatomy.md)), **TP가 KV 헤드 수를 넘으면** 런타임이
@@ -87,6 +88,9 @@ vLLM 문서와 기동 log로 확인한다. `[문서 확인 · 2026-08-10]`
 **실무 함의:** 소비자 카드 여러 장을 묶어도 카드 수에 비례해 성능이 오르지는 않는다. model 수용이
 목적인지 처리량이 목적인지 정하고, 단일 대용량 카드와 다중 카드 구성을 같은 workload로 비교한다. `[해석]`
 
+**NVLink가 없는 서버라면** vLLM 문서는 TP 대신 PP를 권한다. 카드끼리 주고받는 통신이 적기 때문이다. §4의 명령에서
+`--tensor-parallel-size 4`를 `--pipeline-parallel-size 4`로 바꾼 구성과 비교해 본다. `[문서 확인 · 2026-12-19]`
+
 > 🔧 **한 단계 더 — 통신 문제의 진단 도구는 NCCL이다.** 카드 간 통신은 NCCL 라이브러리가 담당한다.
 > 다중 GPU에서 원인 불명의 행(hang)·기동 실패가 나면 `NCCL_DEBUG=INFO`로 로그를 열어 보는 것이 표준
 > 첫 수이고, P2P 통신이 문제로 지목되면 `NCCL_P2P_DISABLE=1`로 우회 확인한다(느려지지만 동작하면
@@ -101,16 +105,15 @@ vLLM 문서와 기동 log로 확인한다. `[문서 확인 · 2026-08-10]`
 vllm serve <model> \
   --tensor-parallel-size 4 \
   --max-model-len 8192 \
-  --gpu-memory-utilization 0.90 \
   --host 127.0.0.1 --port 8000
 ```
 
 | 플래그 | 의미 |
 | --- | --- |
 | `--tensor-parallel-size 4` | TP 값 — §2의 제약(헤드 수로 나눠지는 값) |
-| 나머지 | [07 §5](07-setup-nvidia-workstation.md)와 동일 — 양자화 자동 인식·튜닝 순서 포함 |
+| 나머지 | [07 §5](07-setup-nvidia-workstation.md)와 동일 — 양자화 자동 인식·튜닝 순서, `--gpu-memory-utilization`을 생략하는 이유 포함 |
 
-`[자료 확인 · 2026-08-10]`
+`[문서 확인 · 2026-12-19]`
 
 > **먼저 닫고 시작한다:** 위 예시는 local host에만 bind한다. 다른 기기에 제공하려고 `0.0.0.0`으로
 > 바꾸기 전 API key, TLS reverse proxy, firewall, 접근 log와 rate limit을 설계한다. vLLM의 `--api-key`는
@@ -135,17 +138,25 @@ vllm serve <model> \
 `[해석]`
 
 **단, vLLM의 실제 동작 방향은 이 계산과 반대다** — 동시 요청 수를 먼저 정하는 것이 아니라,
-`--gpu-memory-utilization`으로 정한 예산에서 가중치·버퍼를 뺀 **잔여분을 전부 KV 블록으로 미리
-할당**해 두고, 그 안에서 동시 요청을 받는다. 위 계산은 "이 장비로 그 동시성이 감당되는가"를
-**사전 검증**하는 용도로 쓰는 것이다. `[자료 확인 · 2026-08-10]`
+가중치와 버퍼를 올리고 **남은 VRAM을 KV 캐시로** 잡아 두고, 그 안에서 동시 요청을 받는다. 위 계산은
+"이 장비로 그 동시성이 감당되는가"를 **사전 검증**하는 용도로 쓰는 것이다. `[문서 확인 · 2026-12-19]`
+
+기동 로그의 두 줄로 계산과 실제를 비교할 수 있다. 아래는 vLLM 문서에 실린 예다. 첫 줄은 KV 캐시에 담을 수 있는 전체
+token 수이고, 둘째 줄은 요청마다 최대 길이를 다 쓴다고 가정했을 때 동시에 처리할 수 있는 요청 수다.
+`[문서 확인 · 2026-12-19]`
+
+```text
+GPU KV cache size: 643,232 tokens
+Maximum concurrency for 40,960 tokens per request: 15.70x
+```
 
 > **관찰:** 긴 context와 높은 동시성을 함께 요구하면 KV cache가 큰 비중을 차지할 수 있다. 그래서
 > `--max-model-len`과 동시 sequence 상한을 별도로 관리한다. `[해석]`
 
-> 🔧 **한 단계 더 — 처리량 튜닝 4종.** `--max-num-seqs`(동시 요청 상한), `--enable-prefix-caching`
-> (공통 시스템 프롬프트 재사용), `--enable-chunked-prefill`(긴 prefill을 쪼개 decode 지연 완화),
-> `--kv-cache-dtype fp8`(지원되는 조합에서 KV byte 절감 후보). 절감 폭이 곧 동시 요청 배수가 되는 것은
-> 아니므로 변경 전후는 §6의 metric으로 비교한다. `[문서 확인 · 2026-08-10]`
+> 🔧 **한 단계 더 — 처리량 튜닝.** 직접 정할 것은 `--max-num-seqs`(동시 요청 상한)와
+> `--kv-cache-dtype fp8`(지원되는 조합에서 KV byte 절감 후보)이다. 예전 자료에서 따로 켜던 prefix caching(공통
+> 시스템 프롬프트 재사용)과 chunked prefill(긴 prefill을 쪼개 decode 지연 완화)은 기본으로 켜져 있다. 절감 폭이
+> 곧 동시 요청 배수가 되는 것은 아니므로 변경 전후는 §6의 metric으로 비교한다. `[문서 확인 · 2026-12-19]`
 
 ---
 
@@ -157,11 +168,11 @@ docker run --gpus all \
   -v /srv/models:/root/.cache/huggingface \
   -p 8000:8000 \
   vllm/vllm-openai:latest \
-  --model <model> \
+  <model> \
   --tensor-parallel-size 4 \
   --max-model-len 8192
 ```
-`[자료 확인 · 2026-08-10]` — `--ipc=host`는 `--shm-size=16g`로 대체 가능, 캐시 볼륨은 모델 재다운로드 방지용(아래 표).
+`[문서 확인 · 2026-12-19]` — `--ipc=host`는 `--shm-size=16g`로 대체 가능, 캐시 볼륨은 모델 재다운로드 방지용(아래 표).
 
 | 항목 | 이유 |
 | --- | --- |
@@ -187,10 +198,11 @@ curl http://localhost:8000/metrics            # vLLM 메트릭 (Prometheus 형�
 - 실제 chat completions 요청([07 §5](07-setup-nvidia-workstation.md)와 동일 형식)에 응답한다
 
 > 🔧 **한 단계 더 — `/metrics`에서 무엇을 보나.** 처음 볼 지표 셋:
-> `vllm:num_requests_waiting`(대기 큐 — 지속적으로 0보다 크면 포화), `vllm:gpu_cache_usage_perc`
-> (KV 블록 사용률 — 상시 90%+면 `--max-model-len`·KV 양자화 조정), TTFT/TPOT 히스토그램(지연 체감의
-> 실체 — 용어는 [10 §1](10-operations.md)). 부하를 걸어 곡선을 그리려면 vLLM 동봉 벤치마크
-> (`vllm bench serve`)를 쓴다. `[자료 확인 · 2026-08-10]`
+> `vllm:num_requests_waiting`(대기 큐 — 지속적으로 0보다 크면 포화), `vllm:kv_cache_usage_perc`
+> (KV 블록 사용률. 0~1 사이 값이라 상시 0.9를 넘으면 `--max-model-len`·KV 양자화 조정), TTFT/TPOT 히스토그램(지연
+> 체감의 실체 — 용어는 [10 §1](10-operations.md)). 예전 대시보드의 `vllm:gpu_cache_usage_perc`는 지금 문서에 없는
+> 이름이므로 바꿔 준다. 부하를 걸어 곡선을 그리려면 vLLM 동봉 벤치마크(`vllm bench serve`)를 쓴다.
+> `[문서 확인 · 2026-12-19]`
 
 ---
 
@@ -201,8 +213,9 @@ curl http://localhost:8000/metrics            # vLLM 메트릭 (Prometheus 형�
 | 기동 시 헤드 수 관련 오류 | TP 값이 헤드 수를 못 나눔 | 모델의 head 수와 해당 런타임 제약에 맞는 TP로 (§2) |
 | 다중 GPU에서만 행(hang) | 공유메모리 부족 **또는 NCCL 통신 문제** | `--ipc=host`/`--shm-size=16g` → 그래도 실패하면 `NCCL_DEBUG=INFO`로 진단 (§3 팁) |
 | 카드 한 장만 사용됨 | TP 미적용 | `--tensor-parallel-size` 확인, 컨테이너 GPU 노출 확인 |
-| 카드를 늘렸는데 처리량이 안 늚 | PCIe 통신 병목 | `topo -m`으로 연결 확인 (§0). 정상적 한계면 큰 카드로 통합 검토 |
-| OOM인데 VRAM은 남아 보임 | 활성화·통신 버퍼 미고려, 또는 vLLM이 KV 블록을 선점 할당한 것 (§4) | `--gpu-memory-utilization` 하향 |
+| 카드를 늘렸는데 처리량이 안 늚 | PCIe 통신 병목 | `topo -m`으로 연결 확인 (§0). NVLink가 없으면 PP와 비교 (§3). 정상적 한계면 큰 카드로 통합 검토 |
+| `nvidia-smi`에서 VRAM이 거의 다 찬 것으로 보임 | vLLM이 남은 VRAM을 KV 캐시로 미리 잡은 정상 동작 (§4) | 기동 로그의 `GPU KV cache size` 확인 |
+| 다른 프로그램과 GPU를 함께 쓰다가 OOM | vLLM이 나중에 늘어난 사용량을 미리 알 수 없음 | `--gpu-memory-utilization` 하향 |
 
 ---
 

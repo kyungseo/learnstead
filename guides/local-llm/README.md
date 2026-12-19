@@ -25,11 +25,12 @@
 ## 10분 안에 첫 응답 받기
 
 Apple Silicon Mac에서 [Ollama](https://docs.ollama.com/macos)를 쓰는 가장 짧은 경로입니다. 처음 실행하면
-모델 파일을 내려받으므로 인터넷 연결과 약 4GB의 여유 공간이 필요합니다. 아래 Homebrew 경로는 M4 Pro·24GB
-Mac에서 실제로 확인했습니다. `[실행 검증 · 2026-08-11]`
+모델 파일을 내려받으므로 인터넷 연결과 약 4GB의 여유 공간이 필요합니다. 모델을 내려받아 답을 얻고 API까지
+호출하는 과정은 M4 Pro·24GB Mac의 Ollama 0.40.5에서 확인했습니다. `[실행 검증 · 2026-12-19]` Homebrew 설치 단계는
+이전 확인 때 실행했습니다. `[실행 검증 · 2026-08-11]`
 
-**준비물:** Apple Silicon Mac, 인터넷 연결, 약 4GB의 여유 공간, 터미널 두 개. Homebrew가 없다면 공식 macOS
-앱을 사용할 수 있습니다.
+**준비물:** macOS 14(Sonoma) 이상을 쓰는 Apple Silicon Mac, 인터넷 연결, 약 4GB의 여유 공간, 터미널 두 개. Homebrew가
+없다면 공식 macOS 앱을 사용할 수 있습니다.
 
 1. 터미널을 열고 Ollama를 설치합니다.
 
@@ -65,6 +66,8 @@ Mac에서 실제로 확인했습니다. `[실행 검증 · 2026-08-11]`
 > `address already in use`가 나오면 대개 서버를 중복 실행한 경우입니다.
 
 이 명령과 모델 태그는 Ollama의 [Gemma 3 library](https://ollama.com/library/gemma3)에서 확인할 수 있습니다.
+더 새로운 모델이 있는데도 `gemma3:4b`로 시작하는 이유는 내려받는 크기가 3.4GB로 작고, 생각하는 과정 없이 바로
+답하기 때문입니다. 첫 실행에 성공했다면 [모델 선택 지도](09-model-landscape.md)에서 최신 후보로 넘어가세요.
 응답 품질은 질문과 모델에 따라 달라지므로, **답이 그럴듯한가**가 아니라 **모델이 적재되고 응답을 끝까지
 생성했는가**를 첫 성공 기준으로 삼습니다.
 
@@ -77,7 +80,7 @@ Mac에서 실제로 확인했습니다. `[실행 검증 · 2026-08-11]`
 > 올라갔는지 확인하세요. 자세한 판정과 문제가 생겼을 때의 경로는 [Apple Silicon 설정](06-setup-apple-silicon.md)에
 > 있습니다.
 
-검증 장비에서는 `gemma3:4b`가 `100% GPU`, 실행 중 컨텍스트 4,096로 표시됐고 OpenAI 호환 API도 응답했습니다.
+검증 장비에서는 `gemma3:4b`가 `100% GPU`, 실행 중 컨텍스트 4,096으로 표시됐고 OpenAI 호환 API도 응답했습니다.
 이는 해당 환경의 확인 결과이지, 모든 Mac에서 같은 속도와 메모리 사용량을 보장한다는 뜻은 아닙니다.
 
 NVIDIA GPU가 있는 Linux 또는 Windows+WSL2 환경이라면 [NVIDIA 단일 GPU 설정](07-setup-nvidia-workstation.md),
@@ -136,6 +139,9 @@ prompt가 내 장비에서 처리되더라도 다음 상황에서는 data가 net
 
 - 설치 파일과 model을 내려받을 때
 - 원격 도구, 웹 검색, 호스팅 embedding·reranking API를 연결할 때
+- 로컬 실행 도구에서 클라우드 모델을 고를 때. 예를 들어 Ollama에 로그인한 뒤 `gemma4:cloud` 같은 tag를 쓰면
+  prompt가 외부 서버로 전송됩니다. 로컬 전용으로 쓰려면 `OLLAMA_NO_CLOUD=1`을 설정하고 서버를 다시 시작합니다.
+  `[문서 확인 · 2026-12-19]`
 - 애플리케이션이나 플러그인이 telemetry·crash report를 보낼 때
 - 로컬 API 서버를 외부 네트워크에 노출할 때
 

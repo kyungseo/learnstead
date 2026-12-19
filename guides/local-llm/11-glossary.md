@@ -59,7 +59,7 @@
 | **캘리브레이션 데이터** | 양자화 시 "어느 가중치가 중요한가"를 재는 샘플 텍스트. 배포자 간 품질 차이의 주요 원인 ([03 §2](03-quantization.md) 팁) |
 | **NVFP4 / MXFP4** | 4bit 부동소수 형식. Blackwell 네이티브이며 일부 모델(gpt-oss 등)의 기본 배포 형식 ([03 §3](03-quantization.md)) |
 | **perplexity** | 실제 다음 토큰에 부여한 확률로 계산한 지표. 같은 평가 조건에서 낮을수록 예측이 잘 맞는다. 양자화 품질 비교에 자주 쓰인다 ([03 §4](03-quantization.md)) |
-| **MLX** | Apple Silicon용 array·machine learning framework. `mlx-lm`은 이를 이용해 LLM을 실행·변환하는 도구다 ([05 §2](05-stack-map.md)) |
+| **MLX** | Apple이 만든 array·machine learning framework로 Apple Silicon에 맞춰 설계됐다. `mlx-lm`은 이를 이용해 LLM을 실행·변환하는 도구이고, Ollama도 0.40부터 지원 모델을 MLX로 실행한다 ([05 §2](05-stack-map.md)) |
 
 ## 4. 실행·서빙
 

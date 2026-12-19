@@ -64,13 +64,13 @@ model을 실행했다는 사실만이 아니라 **장비에 맞았는지(Fit), �
 
 ## 가장 짧은 예시
 
-아래 값은 이 가이드의 Apple Silicon 검증 환경에서 관찰한 결과입니다. 다른 Mac에서 같은 값을 보장하지 않습니다.
+아래 값은 이 가이드의 Apple Silicon 검증 환경에서 2026-12-19에 관찰한 결과입니다. 다른 Mac에서 같은 값을 보장하지 않습니다.
 
 | 단계 | 기록 |
 | --- | --- |
-| Fit | Apple M4 Pro, 통합 memory 24GB / `gemma3:4b` Q4_K_M, model file 3.3GB |
-| Run | Ollama 0.32.7 / `ollama serve` → `ollama run gemma3:4b` |
-| Prove | 한국어 응답 완료 / `ollama ps`에서 3.7GB, `100% GPU`, context 4,096 / API JSON 응답 |
+| Fit | Apple M4 Pro, 통합 memory 24GB / `gemma3:4b` Q4_K_M, model file 3.4GB |
+| Run | Ollama 0.40.5 / `ollama serve` → `ollama run gemma3:4b` |
+| Prove | 한국어 응답 완료 / `ollama ps`에서 2.3GB, `100% GPU`, context 4,096, runner `llamacpp` / API JSON 응답 |
 | 경계 | 짧은 prompt 한 건의 확인이며 장기 부하·긴 context·다른 장비는 검증하지 않음 |
 
 세부 근거와 명령은 [검증 기록](VALIDATION.md), 성능을 비교하는 방법은 [10 운영과 문제 해결](10-operations.md)을

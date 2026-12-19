@@ -23,7 +23,7 @@
   <g>
     <rect x="24" y="122" width="632" height="84" rx="12" fill="var(--api-fill)" stroke="var(--api-line)" stroke-width="1"/>
     <text x="42" y="144" font-size="15" font-weight="700" fill="var(--api-ink)" dominant-baseline="central">② 추론 엔진 (Engine) — 속도와 지원 하드웨어가 결정되는 곳</text>
-    <text x="42" y="166" font-size="13" fill="var(--api-ink)" dominant-baseline="central">llama.cpp (범용 · CPU/Metal/CUDA) · MLX (Apple 전용)</text>
+    <text x="42" y="166" font-size="13" fill="var(--api-ink)" dominant-baseline="central">llama.cpp (범용 · CPU/Metal/CUDA) · MLX (Apple Silicon 중심)</text>
     <text x="42" y="186" font-size="12" fill="var(--muted)" dominant-baseline="central">실제로 행렬 곱을 수행해 토큰을 만들어 내는 코드</text>
   </g>
 
@@ -46,7 +46,7 @@
   <g>
     <rect x="24" y="362" width="632" height="84" rx="12" fill="var(--k8s-fill)" stroke="var(--k8s-line)" stroke-width="1"/>
     <text x="42" y="384" font-size="15" font-weight="700" fill="var(--k8s-ink)" dominant-baseline="central">④ 서빙 시스템 (Serving) — 동시 요청 운영에 초점</text>
-    <text x="42" y="406" font-size="13" fill="var(--k8s-ink)" dominant-baseline="central">vLLM · SGLang · TGI · TensorRT-LLM</text>
+    <text x="42" y="406" font-size="13" fill="var(--k8s-ink)" dominant-baseline="central">vLLM · SGLang · TensorRT-LLM</text>
     <text x="42" y="426" font-size="12" fill="var(--muted)" dominant-baseline="central">동시 요청 배칭 · KV 캐시 관리 · 처리량 최적화 — 필요성과 복잡도를 함께 비교</text>
   </g>
 </svg>

@@ -4,7 +4,7 @@
 [← 이전: 04 — 하드웨어: GPU 종류와 등급 분류](04-hardware-tiers.md) · [목차](README.md) · [다음: 06 — 설정: Apple Silicon Mac](06-setup-apple-silicon.md)
 <!-- learnstead:nav:end -->
 
-Ollama·LM Studio·llama.cpp·MLX·vLLM·SGLang·TGI. **이름이 나란히 놓이지만 같은 층이 아니다.**
+Ollama·LM Studio·llama.cpp·MLX·vLLM·SGLang·TensorRT-LLM. **이름이 나란히 놓이지만 같은 층이 아니다.**
 
 
 ---
@@ -22,10 +22,10 @@ Ollama·LM Studio·llama.cpp·MLX·vLLM·SGLang·TGI. **이름이 나란히 놓�
 | **llama.cpp** | 엔진 | C/C++ 추론 엔진. CPU·Metal·CUDA 지원 | 세밀한 제어·특수 하드웨어·최신 모델 |
 | **vLLM** | 서빙 시스템 | 다중 요청 배칭·KV 관리 server | 목표 concurrency·throughput을 운영할 때 |
 
-`[자료 확인 · 2026-08-10]`
+`[자료 확인 · 2026-12-19]`
 
 **핵심:** Ollama와 vLLM은 기능이 일부 겹치지만 주된 최적화 대상이 다릅니다. 전자는 쉬운 local 실행,
-후자는 serving과 throughput에 초점을 둡니다. `[문서 확인 · 2026-08-10]`
+후자는 serving과 throughput에 초점을 둡니다. `[문서 확인 · 2026-12-19]`
 
 나머지는 필요해졌을 때 보면 된다.
 
@@ -36,10 +36,13 @@ Ollama·LM Studio·llama.cpp·MLX·vLLM·SGLang·TGI. **이름이 나란히 놓�
 | **Open WebUI** | **프런트엔드** | Ollama·OpenAI 호환 API 위에 얹는 **"ChatGPT 같은 화면"** (§2) |
 | **MLX (mlx-lm)** | 엔진 | Apple Silicon용 MLX 기반 inference·fine-tuning package |
 | **SGLang** | 서빙 시스템 | 별도의 serving runtime. model·hardware 지원과 workload를 비교해 선택 |
-| **TGI** | 서빙 시스템 | Hugging Face 서빙 스택 `[변동]` |
 | **TensorRT-LLM** | 서빙 시스템 | NVIDIA 극한 최적화 스택 |
 
-`[변동]` 조회 2026-08-10
+`[변동]` 조회 2026-12-19
+
+> **예전 자료에서 TGI(Text Generation Inference)를 봤다면:** Hugging Face가 만든 이 서빙 도구는 유지보수 모드로
+> 바뀌었고 GitHub 저장소도 보관(archived) 상태다. 저장소 안내문은 vLLM·SGLang과 llama.cpp·MLX 같은 로컬 엔진을
+> 대신 권한다. 새로 시작한다면 후보에서 뺀다. `[문서 확인 · 2026-12-19]`
 
 ---
 
@@ -53,10 +56,12 @@ Ollama·LM Studio·llama.cpp·MLX·vLLM·SGLang·TGI. **이름이 나란히 놓�
 같은 프런트엔드를 Ollama 위에 얹는다(설치형 웹 앱 — Ollama의 API를 바라보게 설정하면 끝).
 LM Studio·Jan은 이 두 층이 앱 하나에 합쳐진 형태다. `[자료 확인 · 2026-08-10]`
 
-**Apple Silicon에서의 구조 변화 (2026):** Ollama 0.19는 지원 model을 대상으로 MLX engine preview를 도입했고,
-이후 release는 MLX 경로와 GGUF·llama.cpp 호환 경로를 함께 확장했습니다. 어떤 engine과 format이 사용되는지는
-Ollama version, model tag와 hardware에 따라 달라지므로 이름만 보고 추정하지 말고 `ollama ps`, model tag와 release
-note를 확인합니다. `[문서 확인 · 2026-08-10]`
+**Apple Silicon에서의 구조 변화 (2026):** Ollama 0.40부터는 MLX가 지원하는 구조의 model이면 Apple Silicon에서
+기본으로 MLX engine이 실행합니다. Gemma 4와 Qwen3.5·3.6·3.8이 여기에 속하고, 나머지는 llama.cpp 계열 engine이
+맡습니다. `[문서 확인 · 2026-12-19]`
+
+어느 engine이 쓰였는지는 `ollama ps`의 `RUNNER` 열에서 바로 확인할 수 있습니다. 같은 Mac의 Ollama 0.40.5에서
+`gemma3:4b`는 `llamacpp`, `gemma4:e2b`는 `mlx`로 표시됐습니다. `[실행 검증 · 2026-12-19]`
 
 mlx-lm을 직접 쓰면 MLX-compatible model, Python API, 변환·quantization option을 직접 선택할 수 있습니다.
 Ollama의 편의성이 필요한지, MLX를 직접 제어해야 하는지가 선택 기준입니다. `[해석]`
@@ -90,14 +95,16 @@ Ollama의 편의성이 필요한지, MLX를 직접 제어해야 하는지가 선
 
 > 🔧 **한 단계 더 — Ollama도 소규모 동시성은 처리한다.** `OLLAMA_NUM_PARALLEL`(모델당 동시 요청 수),
 > `OLLAMA_MAX_LOADED_MODELS`(동시 상주 모델 수)로 가족·소규모 팀 수준의 동시 사용은 Ollama로도
-> 충분한 경우가 많다. vLLM으로 넘어갈 신호는 §6의 "졸업 신호" 열. `[자료 확인 · 2026-08-10]`
+> 충분한 경우가 많다. `OLLAMA_NUM_PARALLEL`을 정하지 않으면 MLX engine은 memory를 보고 값을 고르고, 다른 engine은
+> 한 번에 한 요청씩 처리한다. 동시 요청을 늘리면 그만큼 context memory도 더 든다. vLLM으로 넘어갈 신호는 §6의
+> "졸업 신호" 열. `[문서 확인 · 2026-12-19]`
 
 ---
 
 ## 4. OpenAI 호환 API — 왜 이게 중요한가
 
 Ollama, llama.cpp server와 vLLM 등 여러 runtime이 OpenAI API와 비슷한 HTTP endpoint를 제공합니다. 구현하는 API와
-option 범위는 runtime마다 다릅니다. `[문서 확인 · 2026-08-10]`
+option 범위는 runtime마다 다릅니다. `[문서 확인 · 2026-12-19]`
 
 ```text
   POST http://localhost:11434/v1/chat/completions     ← Ollama 기본 포트
@@ -119,7 +126,7 @@ option 범위는 runtime마다 다릅니다. `[문서 확인 · 2026-08-10]`
 > **tool calling·구조화 출력(JSON) 지원 여부와 문법**, 스트리밍 응답의 usage 필드 유무, `/v1/models`
 > 응답 형식. 그리고 Ollama의 컨텍스트 길이(`num_ctx`) 같은 런타임 고유 옵션은 OpenAI 호환 API가
 > 아니라 **네이티브 API(`/api/chat`)나 Modelfile로만** 조정되는 경우가 있다. 앱을 붙이다 막히면
-> 여기부터 의심한다. `[자료 확인 · 2026-08-10]`
+> 여기부터 의심한다. `[자료 확인 · 2026-12-19]`
 
 ---
 
@@ -167,12 +174,12 @@ flowchart TD
 | 도구 | 강점 | 감수할 것 | 졸업 신호 — 다음 단계로 갈 때 |
 | --- | --- | --- | --- |
 | **Ollama** | model download·실행·local API를 한 경로로 제공 | engine·format 선택과 세밀한 parameter 제어가 직접 engine보다 제한적 | 목표 concurrency에서 latency·throughput이 부족함 → serving runtime 측정. 세밀 제어·format 필요 → llama.cpp·MLX |
-| **LM Studio** | model 검색·download GUI, MLX 지원, headless server mode와 `lms` CLI | application license·network·authentication 설정 확인 | 자동화·server 운영 비중이 커짐 → 다른 runtime과 비교 |
-| **llama.cpp** | 다양한 hardware backend와 세밀한 option, 빠른 architecture 지원 | build·flag를 직접 다뤄야 함 | 목표 model·backend 지원 여부를 먼저 확인 |
+| **LM Studio** | model 검색·download GUI, MLX 지원, 화면 없이 server로 쓰는 `llmster`와 `lms` CLI | application license·network·authentication 설정 확인 | 자동화·server 운영 비중이 커짐 → 다른 runtime과 비교 |
+| **llama.cpp** | 다양한 hardware backend와 세밀한 option, 빠른 architecture 지원. Homebrew·winget·conda-forge로 설치 가능 | 세밀한 제어가 필요하면 flag를 직접 다뤄야 함 | 목표 model·backend 지원 여부를 먼저 확인 |
 | **MLX (mlx-lm)** | Apple Silicon native, Python API, MLX-compatible model의 직접 실행·변환 | Apple Silicon 중심, Python 환경과 model compatibility 확인 필요 | — (직접 MLX 제어가 필요할 때) |
 | **vLLM** | continuous batching, KV 관리, OpenAI-compatible server와 분산 option | 설치·driver·model compatibility와 serving 설정이 더 복잡 | single-node memory·throughput 한계 → multi-GPU·분산 검토 |
 
-`[문서 확인 · 2026-08-10]` — tool license와 model license는 별개입니다. 조직 도입과 재배포 전에는 각
+`[문서 확인 · 2026-12-19]` — tool license와 model license는 별개입니다. 조직 도입과 재배포 전에는 각
 project repository와 model card의 current license를 다시 확인합니다.
 
 ---

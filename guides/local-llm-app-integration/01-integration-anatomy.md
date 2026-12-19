@@ -66,11 +66,11 @@
 | runtime | 기본 포트 | OpenAI 호환 | 자체 API | 특징 |
 | --- | --- | --- | --- | --- |
 | Ollama | 11434 | `/v1/chat/completions`, `/v1/embeddings` 등 | `/api/chat`, `/api/generate`, `/api/embed` — 옵션이 더 많음(`num_ctx`, `keep_alive`) | 모델 관리 내장, 개인·개발용 기본값 |
-| llama.cpp `llama-server` | 8080 | 예 | 자체 `/completion` 등 | 엔진 직접, GGUF |
+| llama.cpp `llama-server` | 9931 (예전 버전은 8080) | 예 | 자체 `/completion` 등 | 엔진 직접, GGUF |
 | vLLM | 8000 | 예 (가장 넓은 범위) | — | 다중 사용자 서빙, 배칭 |
 | LM Studio | 1234 | 예 | 자체 REST | GUI + 로컬 서버 |
 
-`[문서 확인 · 2026-08-24]` — 포트는 기본값이며 바꿀 수 있습니다. "호환"의 범위는 runtime마다 달라서 **기본 채팅 경로는 비슷하지만, 구조화 출력·tool calling·스트리밍 세부·context 설정은 다릅니다.** 차이표는 [02 §4](02-openai-compatible-api.md).
+`[문서 확인 · 2026-08-24]` — 포트는 기본값이며 바꿀 수 있습니다. llama.cpp의 포트는 v1.2.0 기준으로 다시 확인했습니다. `[문서 확인 · 2026-12-19]` "호환"의 범위는 runtime마다 달라서 **기본 채팅 경로는 비슷하지만, 구조화 출력·tool calling·스트리밍 세부·context 설정은 다릅니다.** 차이표는 [02 §4](02-openai-compatible-api.md).
 
 ## 4. 앱용 모델 고르기
 
