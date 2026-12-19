@@ -31,9 +31,9 @@ README의 금액 부호 규격과 구현이 일치하는지 확인하고, 파일
 | 필수 | frontmatter `name`·`description`, 본문 = system prompt | `name`·`description`·`developer_instructions` |
 | 도구 제한 | `tools`(허용 목록)·`disallowedTools`. `Agent`를 빼면 subagent가 다시 spawn하지 못한다. `Agent(worker)`처럼 유형을 괄호로 제한하는 문법은 그 정의를 `claude --agent`로 **메인 세션으로** 돌릴 때만 적용되고, subagent 정의에서는 괄호 안이 무시된다 | `sandbox_mode`(read-only·workspace-write) |
 | 모델 | `model`(sonnet·opus·haiku·fable·inherit) | `model`·`model_reasoning_effort` |
-| 격리 | `isolation: worktree` | 없음 (앱의 worktree는 세션 단위) |
+| 격리 | `isolation: worktree` | 없음 (`--worktree`와 앱의 worktree는 세션 단위) |
 | 내장 | `Explore`(읽기 전용, CLAUDE.md·git status 생략) · `Plan` · `general-purpose` | `default` · `worker` · `explorer`. 같은 이름의 파일이 내장을 덮어쓴다 |
-| 켜고 끄기 | `permissions.deny: ["Agent"]`로 전부, `Agent(Explore)`로 하나씩 | `agents.enabled`(기본 true), `features.multi_agent` |
+| 켜고 끄기 | `permissions.deny: ["Agent"]`로 전부, `Agent(Explore)`로 하나씩 | `agents.enabled`(기본 true). 실행할 때마다 `--subagents`·`--no-subagents` |
 
 두 형식 모두 이름·용도·작업 지침을 적지만, 권한과 설정을 표현하는 방식은 다릅니다. 아래 두 정의는 같은 검토 역할을 의도한 예시입니다. Claude Code의 `Bash` 허용 목록은 그 자체로 읽기 전용 sandbox가 아니므로 부모 세션의 권한도 함께 확인해야 합니다. `[문서 확인 · 2026-09-06]`
 
@@ -63,16 +63,30 @@ tools: Read, Grep, Glob, Bash      sandbox_mode = "read-only"
 
 [context-engineering 04](../../guides/context-engineering/04-memory.md)가 "서브에이전트는 메인 세션의 memory를 받지 않는다(fork 제외)"라고 적은 것이 이 표의 한 행입니다. 나머지 행은 같은 원리의 확장입니다. **Claude Code의 fork가 아닌 subagent는 새 세션이고, 메인이 지금까지 본 것을 모릅니다.** fork는 전부 물려받고, Codex는 문서에 기본값이 없으며 실측에서는 `fork_turns` 인자로 이력을 넘기는 것이 관측됐습니다. 이 차이가 격리의 이득이자 실패의 원인입니다. `[문서 확인 · 2026-09-06]`
 
+### Claude Code가 스스로 fork를 쓸 수 있습니다
+
+위 표의 두 열 중 어느 쪽이 실행될지를 이제 **Claude가 고를 수 있습니다.** fork 모드는 대화형 터미널에서는 2.1.232부터, 나머지 환경에서는 2.1.302부터 기본으로 켜져 있습니다. `[문서 확인 · 2026-12-19]`
+
+| 알아 둘 것 | 내용 |
+| --- | --- |
+| 무엇이 달라지나 | fork는 지금까지의 대화를 전부 물려받습니다. "새 눈으로 검토"를 기대했는데 작성 과정의 판단을 그대로 물려받은 검토가 될 수 있습니다 |
+| 대기 방식 | fork 모드가 켜진 대화형 세션에서는 subagent가 백그라운드에서 돌고, 메인이 그 결과를 기다리지 않고 계속 진행합니다 |
+| 직접 시작 | `/subtask <할 일>`. `/fork`는 세션 전체를 백그라운드 세션으로 복사하는 다른 명령입니다 |
+| fork만 막기 | `permissions.deny`에 `"Agent(fork)"` |
+| 모드 끄기 | 환경 변수 `CLAUDE_CODE_FORK_SUBAGENT=0`. 메인이 subagent를 기다리게 하려면 이 방법을 씁니다 |
+
+새 컨텍스트가 필요한 일은 `reviewer`처럼 **정의한 subagent의 이름을 지정해** 맡깁니다. 이 가이드의 실측은 이름을 지정한 subagent로 했으므로 fork의 결과가 아닙니다.
+
 ## 3. 한도
 
 | 한도 | Claude Code | Codex |
 | --- | --- | --- |
 | 중첩 깊이 | 메인 아래 3층(`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). 한도에서는 `Agent` 도구가 빠진다 | 문서에 명시 없음 |
-| 동시 수 | 20(`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`) | `agents.max_concurrent_threads_per_session` |
-| 설명 예산 | 사용자 정의 subagent `description` 합계 15,000 토큰 | — |
+| 동시 수 | 기본 20 이상(`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`로 변경). 한도에서는 새 subagent가 오류로 거절됨 | `agents.max_concurrent_threads_per_session` |
+| 설명 예산 | 사용자 정의 subagent `description` 합계가 15,000 토큰을 넘으면 경고 | — |
 | 이어 가기 | `SendMessage`로 재개(Explore·Plan은 불가) | `send_input`·`resume_agent` |
 
-실행 한도 안에서도 시간과 토큰 사용량은 늘어날 수 있습니다. 다음 절에서는 그 변화를 측정합니다. `[문서 확인 · 2026-09-06]`
+실행 한도 안에서도 시간과 토큰 사용량은 늘어날 수 있습니다. 다음 절에서는 그 변화를 측정합니다. `[문서 확인 · 2026-12-19]`
 
 ## 4. 위임하면 메인 컨텍스트가 줄어드는가 — 실측
 

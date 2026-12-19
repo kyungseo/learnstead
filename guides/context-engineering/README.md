@@ -68,7 +68,9 @@ Context Engineering은 긴 프롬프트 하나를 잘 쓰는 일보다 넓습니
 - 지시문 없을 때 Claude Code 턴 수·캐시 읽기가 약 두 배(8턴·16.8만 vs 4턴·7.5만).
 - Claude Code가 놓친 항목은 전부 테스트 함수의 docstring·타입 힌트 — "모든 함수"를 좁게 읽음.
 - Codex 중첩 `src/AGENTS.md`는 루트에서 실행 시 자동 로드되지 않았다(모델이 파일로 읽음).
-- Claude Code auto memory 디렉터리와 `MEMORY.md`가 작성 장비에 존재함을 확인했습니다. Codex의 local memory는 2026-09-02 현재 opt-in 기능이며, 두 도구의 memory를 팀 규칙의 유일한 저장소로 쓰지 않습니다.
+- Claude Code auto memory 디렉터리와 `MEMORY.md`가 작성 장비에 존재함을 확인했습니다. Codex의 local memory는 2026-12-19 현재 opt-in 기능이며, 두 도구의 memory를 팀 규칙의 유일한 저장소로 쓰지 않습니다.
+
+2026-12-19에는 공식 문서를 다시 읽고, Codex CLI 0.179.0의 지시문 로드를 모델 호출 없이 확인했습니다. 위의 점수 실험은 다시 실행하지 않았습니다.
 
 ## 검증 표기
 

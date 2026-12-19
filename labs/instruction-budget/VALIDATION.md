@@ -22,6 +22,12 @@
 
 원본: [`results/round1-inferable.tsv`](results/round1-inferable.tsv), [`results/round2.tsv`](results/round2.tsv). 각 행은 라벨·턴·토큰·점수.
 
+## 2026-12-19 재확인
+
+- Codex CLI 0.179.0에서 `codex debug prompt-input`으로 중첩 `AGENTS.md`의 로드 조건을 확인했습니다. 루트에서는 루트 파일만, `src/`에서는 두 파일이 함께 들어갔습니다. 모델은 호출하지 않았습니다.
+- Claude Code의 새 동작(`CLAUDE.md`가 없으면 `AGENTS.md`를 읽음)이 이 실습에 주는 영향을 fixture로 대조했습니다. Claude용 변형은 V0을 빼고 모두 `CLAUDE.md`를 만들고 V0에는 `AGENTS.md`가 없어, 상위 폴더에 `AGENTS.md`가 없으면 조건이 달라지지 않습니다.
+- 준수율 실험은 다시 실행하지 않았습니다.
+
 ## 2026-09-02 재검증
 
 | 도구·변형 | 결과 | 관측 |

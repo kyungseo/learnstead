@@ -29,6 +29,14 @@
 - reset 뒤 프로젝트와 사용자 홈의 실험용 skill 경로 네 곳이 모두 사라졌음을 확인했습니다. 기존 `meeting-actions` 경로는 만들거나 지우지 않았습니다.
 - runner는 CLI 종료 코드를 기록하고, 성공 여부와 무관하게 관측 요약을 출력했습니다.
 
+## 2026-12-19 재확인
+
+- 설치본: Claude Code 2.1.353, Codex CLI 0.179.0. 사용자 설정과 개인 skill이 섞이지 않도록 빈 홈 폴더와 빈 `CODEX_HOME`으로 실행했습니다. 모델은 호출하지 않았습니다.
+- 실습 fixture에서 `codex debug prompt-input "회의록 정리해 줘"`의 목록은 `- meeting-actions: (file: r1/meeting-actions/SKILL.md)`였습니다. `--disable omit_skill_descriptions`를 붙이거나 `config.toml`의 `[features]`에 `omit_skill_descriptions = false`를 넣으면 설명 전체가 들어갔습니다.
+- `claude plugin validate .agents/skills`는 통과했습니다. symlink만 있는 `.claude/skills`를 지정하면 "symlink이므로 읽지 않았다"는 경고가 나왔습니다.
+- 공식 문서(Agent Skills 규격, Claude Code, Codex, Gemini CLI, Antigravity, Grok Build)를 다시 읽고 경로·호출·예산 설명을 대조했습니다.
+- 아래 표의 호출·충돌·과호출 실험은 다시 실행하지 않았습니다. Codex 항목(1·2·5·6·7·8)은 설명이 목록에 들어가던 버전의 결과입니다.
+
 ## 실행 검증 목록
 
 | # | 검증 항목 | 방법 | 결과 |

@@ -10,7 +10,7 @@
 - 조정 방식을 고를 때 물어야 할 세 질문은 무엇인가
 - 이 가이드가 실측한 방식과 문서로만 확인한 방식은 무엇인가
 
-이 장의 도구 사실은 2026-09-06에 두 도구의 공식 문서로 확인했습니다. 두 도구 모두 이 영역이 빠르게 바뀌므로, 읽는 시점의 버전으로 다시 확인하세요. `[문서 확인 · 2026-09-06]`
+이 장의 도구 사실은 2026-12-19에 두 도구의 공식 문서로 다시 확인했습니다. 두 도구 모두 이 영역이 빠르게 바뀌므로, 읽는 시점의 버전으로 다시 확인하세요. `[문서 확인 · 2026-12-19]`
 
 ## 1. 먼저 구분할 것 — 분리와 조정
 
@@ -22,14 +22,16 @@ subagent는 일을 위임받는 실행 단위이고, worktree는 파일을 따�
 
 ![메인·사람·lead·스크립트가 각각 조정하는 네 가지 방식을 비교한 그림](diagrams/02-layers.svg)
 
-| 방식 | Claude Code 2.1.263 | Codex CLI 0.153.4 | 누가 조정하나 | 워커끼리 대화 | 같은 파일 |
+| 방식 | Claude Code 2.1.353 | Codex CLI 0.179.0 | 누가 조정하나 | 워커끼리 대화 | 같은 파일 |
 | --- | --- | --- | --- | --- | --- |
 | **Subagent** | `Agent` 도구, `.claude/agents/*.md`, 내장 Explore·Plan·general-purpose | `spawn_agent`·`wait_agent`, `.codex/agents/*.toml`, 내장 `default`·`worker`·`explorer` | 메인 세션이 턴마다 | 결과를 메인에 돌려줌 (Claude Code는 이름 붙인 subagent끼리 메시지 가능) | 같은 checkout을 공유. Claude Code는 `isolation: worktree`로 분리 가능 |
-| **병렬 세션** | `claude --worktree <이름>`, 데스크톱 앱 세션마다 worktree | 데스크톱 앱 worktree(`$CODEX_HOME/worktrees`), CLI는 `git worktree add` + `codex --cd` | 사람 | Claude Code는 `SendMessage`로 세션 간 메시지 | worktree로 분리 |
+| **병렬 세션** | `claude --worktree <이름>`, 데스크톱 앱 세션마다 worktree | `codex --worktree`, `codex exec --worktree "…"`, 데스크톱 앱 worktree(`$CODEX_HOME/worktrees`). 직접 만든 폴더는 `codex --cd` | 사람 | Claude Code는 `SendMessage`로 세션 간 메시지 | worktree로 분리 |
 | **팀** | agent teams — 실험, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, 공유 task list·mailbox | 해당 없음 | lead 세션 | teammate끼리 직접 | 분리 안 됨 → 에이전트별 담당 파일 범위를 정해야 함 |
 | **스크립트** | dynamic workflows — `agent()`·`parallel()`·`pipeline()`을 JS로, `ultracode` 옵트인 | 해당 없음 | 스크립트 | 스크립트 변수로 | subagent와 같음 |
 
-Codex 문서는 subagent를 "bounded work를 메인 스레드에서 떼어 내는" 기능으로 소개하고, 쓰기 위주 병렬 편집에는 신중하라고 적습니다. Claude Code 문서는 네 조정 형태를 "누가 조정하나 · 워커끼리 대화가 필요한가 · 같은 파일을 건드리나"라는 세 질문으로 고르라고 안내합니다. 이 세 질문이 이 가이드의 뼈대입니다. `[문서 확인 · 2026-09-06]`
+Codex 문서는 subagent를 "bounded work를 메인 스레드에서 떼어 내는" 기능으로 소개하고, 쓰기 위주 병렬 편집에는 신중하라고 적습니다. Claude Code 문서는 조정 형태를 "누가 조정하나 · 워커끼리 대화가 필요한가 · 같은 파일을 건드리나"라는 세 질문으로 고르라고 안내합니다. 이 세 질문이 이 가이드의 뼈대입니다. `[문서 확인 · 2026-09-06]`
+
+현재 문서는 여기에 두 가지를 더 소개합니다. 여러 세션을 한 화면에서 시작하고 지켜보는 **agent view**(연구용 미리보기)와, 웹·데스크톱 앱에서 여러 세션이 목표를 나눠 맡는 **projects**(공개 베타)입니다. 둘 다 이 가이드의 실측 범위 밖입니다. `[문서 확인 · 2026-12-19]`
 
 ## 2. 세 질문으로 고르기
 
@@ -62,7 +64,7 @@ Codex 문서는 subagent를 "bounded work를 메인 스레드에서 떼어 내�
 | Subagent | subagent의 입력과 작업 기록이 별도로 쌓인다. 메인이 요약만 받으면 직접 읽을 때보다 **메인 컨텍스트를 줄일 수 있다** |
 | 병렬 세션 | 각 세션의 사용량을 합산. 과제·이력·캐시가 달라 세션 수와 정확히 비례하지는 않음 |
 | 팀 | Claude Code 문서: plan mode teammate 기준 **약 7배** |
-| 스크립트 | 동시 최대 16, 실행당 최대 1,000 agent. 큰 실행은 경고 |
+| 스크립트 | 기본 동시 최대 16(설정으로 256까지), 실행당 `agent()` 호출 최대 1,000. 큰 실행은 경고 |
 
 "메인 컨텍스트가 줄어든다"와 "전체 토큰이 줄어든다"는 다른 말입니다. subagent의 작업 기록을 메인에 전부 싣지 않아도 되지만, 위임 지시와 결과를 주고받는 토큰은 추가됩니다. 어느 쪽을 아끼려는지 먼저 정합니다. [03](03-subagent-anatomy.md)의 실측이 이 차이를 숫자로 보여 줍니다. `[문서 확인 · 2026-09-06]`
 

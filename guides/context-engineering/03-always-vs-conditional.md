@@ -15,8 +15,8 @@
 | 형태 | 켜지는 조건 | Claude Code | Codex |
 | --- | --- | --- | --- |
 | **경로 조건 규칙** | 조건에 맞는 **파일을 읽을 때** | `.claude/rules/*.md` + `paths:` glob. `paths` 없으면 항상 로드 | — (상응 기능 없음) |
-| **하위 디렉터리 지시문** | 그 디렉터리의 파일을 읽을 때 / cwd 경로 | 하위 `CLAUDE.md`: 파일을 읽을 때 로드 | 하위 `AGENTS.md`: **cwd가 그 아래일 때만**(루트→cwd 경로) |
-| **Skill** | 사용자가 부르거나 모델이 description 보고 선택 | `.claude/skills`(하위 디렉터리도 파일 접근 시 발견) | `.agents/skills` |
+| **하위 디렉터리 지시문** | 그 디렉터리의 파일을 다룰 때 / cwd 경로 | 하위 `CLAUDE.md`: 파일을 읽거나 쓰거나 고칠 때 로드 | 하위 `AGENTS.md`: **cwd가 그 아래일 때만**(루트→cwd 경로) |
+| **Skill** | 사용자가 부르거나 모델이 목록의 이름·description을 보고 선택(Codex CLI는 0.176.0부터 이름만) | `.claude/skills`(하위 디렉터리도 파일 접근 시 발견) | `.agents/skills` |
 | **pointer** | 모델이 읽기로 **판단할** 때 | `@import`는 항상 로드(조건부 아님). 문장으로 가리키면 판단에 맡김 | 문장으로 가리키면 판단에 맡김 |
 
 세 번째는 [agent-skills 가이드](../agent-skills/README.md)에서 다뤘습니다. 이 장에서는 나머지 세 가지를 실습으로 살펴봅니다.

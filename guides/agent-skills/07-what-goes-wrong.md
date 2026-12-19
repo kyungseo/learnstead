@@ -21,10 +21,11 @@
 | --- | --- | --- |
 | 목록에 없다 | 경로가 그 도구가 읽는 곳이 아님 (`.agents/skills`에 두고 Claude Code에서 찾음, 또는 반대) | [`04`](04-tool-differences.md) 1절. Claude Code는 symlink로 해결 |
 | 목록에 없다 | 폴더 이름 ≠ `name`, 대문자·밑줄 사용 | 이름 규칙: 소문자·숫자·하이픈, 폴더와 일치 |
-| 목록에 있지만 설명이 비었거나 자동 호출이 안 된다 | frontmatter YAML 오류 | `skills-ref validate <skill-dir>`. plugin이라면 `claude plugin validate <plugin-dir>`도 실행 [문서 확인] |
+| 목록에 있지만 설명이 비었거나 자동 호출이 안 된다 | frontmatter YAML 오류 | `skills-ref validate <skill-dir>`. Claude Code 2.1.233 이상은 `claude plugin validate <skill 폴더>`도 가능 [문서 확인 · 2026-12-19] |
 | 목록에 없다 | `disable-model-invocation: true` 또는 `skillOverrides: off` | 두 설정을 구분. `disable-model-invocation`은 사람 호출을 남기지만 `off`는 비활성화 |
 | 목록에서 빠지거나 설명이 잘림 | skill 목록 예산 초과 | 도구의 경고와 `/context`를 확인하고, 겹치거나 쓰지 않는 skill을 정리 |
 | 있는데 안 고른다 | description에 요청의 단어가 없음 | 요청을 description 어휘로 바꿔 시험 → 되면 description을 고친다 |
+| Codex CLI에서만 안 고른다 (전에는 골랐다) | 0.176.0부터 목록에 설명이 없고 이름만 있음 | `codex debug prompt-input`으로 목록을 확인. 이름을 할 일로 바꾸거나 `$name`으로 호출하거나 설명을 되돌림([`04`](04-tool-differences.md) 2절) |
 | 엉뚱한 것을 고른다 | description이 이웃 skill과 겹침 | 실습 04: "정리해 줘"는 `notes-summary`, "액션 아이템"은 `meeting-actions`로 갈렸다. 제외 조건을 각 description에 명시 |
 | 다른 사본이 잡힌다 | 같은 이름의 상위 우선순위 사본 | Claude Code: 개인 > 프로젝트 / Codex: 저장소 우선(관측). `~/.claude/skills`와 `~/.agents/skills`를 뒤진다 |
 | 너무 자주 뜬다 | description이 넓음 ("문서 작업 전반") | 실습 02: 요약 요청에 3/3 호출. "언제 안 쓴다"를 추가하거나 `disable-model-invocation` |
@@ -33,8 +34,8 @@
 
 | 증상 | 원인 후보 | 확인 · 조치 |
 | --- | --- | --- |
-| 호출이 중단되고 `Shell command failed for pattern` (Claude Code) | 동적 컨텍스트 `` !`명령` ``이 0이 아닌 종료 | 실패해도 되는 명령은 `\|\| true`. 명령 자체를 터미널에서 먼저 실행 |
-| 호출이 중단되고 `permission check failed` (Claude Code) | 동적 명령이 권한 규칙에서 allow가 아님 | `allowed-tools`로 사전 승인하거나 설정에서 허용 |
+| 호출이 중단되고 `Shell command failed for pattern` (Claude Code) | 동적 컨텍스트 `` !`명령` ``이 0이 아닌 종료(`grep`·`diff` 같은 검색·비교 명령의 1은 정상으로 처리) | 실패해도 되는 명령은 `\|\| true`. 명령 자체를 터미널에서 먼저 실행 |
+| 호출이 중단되고 `permission check failed` (Claude Code) | 동적 명령이 권한 규칙에서 allow가 아님(auto 모드에서는 중단하지 않고 모델이 따로 실행) | `allowed-tools`로 사전 승인하거나 설정에서 허용 |
 | 본문 일부만 적용되는 듯 | 압축 후 재첨부 상한(각 5,000 · 합 25,000 토큰)에 밀림 | 긴 참조는 `references/`로 빼고, 필요 시 다시 호출 [문서 확인] |
 | Codex에서 본문이 없다 | 모델이 파일을 읽는 단계를 건너뜀 | transcript에 `SKILL.md` 읽기 흔적이 있는지 확인. 없으면 `$name`으로 명시 호출 |
 | 과거 비-대화형 실행이 멈춤 | 당시 0.144.1 실행에서 stdin 대기 | 현재도 재현되는지 먼저 확인하고, 필요할 때만 stdin을 닫음 [과거 실행 검증] |

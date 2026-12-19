@@ -55,14 +55,15 @@ AI Agent를 쓰다 보면 같은 설명을 되풀이하게 됩니다. "이 형�
 
 ## 가이드 작성 중 직접 확인한 검증 기록
 
-최초 작성 환경은 macOS, Claude Code 2.1.251, Codex CLI 0.144.1, 2026-08-30입니다. 2026-09-02에 최신 공식 문서와 현재 설치본을 다시 확인했습니다. 세부는 [`VALIDATION.md`](VALIDATION.md)에 있습니다.
+최초 작성 환경은 macOS, Claude Code 2.1.251, Codex CLI 0.144.1, 2026-08-30입니다. 2026-09-02에 최신 공식 문서와 현재 설치본을 다시 확인했습니다. 2026-12-19에는 공식 문서를 다시 읽고 Codex CLI 0.179.0의 skill 목록을 확인했습니다. 세부는 [`VALIDATION.md`](VALIDATION.md)에 있습니다.
 
 - 규격 필드만 쓴 `SKILL.md`가 Claude Code(`.claude/skills`)와 Codex(`.agents/skills`)에서 명시·자동 호출 모두 동작했습니다.
 - 2026-08-30 실측에서 Codex는 `.agents/skills`·`~/.agents/skills`·`~/.codex/skills`를 읽고 `.claude/skills`는 읽지 않았습니다. 현재 Codex 공식 문서가 안내하는 사용자 경로는 `$HOME/.agents/skills`이며, `~/.codex/skills` 관측은 버전이 붙은 호환 기록으로만 남깁니다.
+- Codex CLI는 0.176.0부터 모델에게 skill의 **이름만** 먼저 보여 줍니다. 0.179.0에서 설명이 빠진 목록과 설정으로 되돌린 목록을 모두 확인했습니다(2026-12-19).
 - 같은 이름이 충돌했을 때 Claude Code는 개인 사본이 프로젝트 사본을 가렸고, Codex는 둘 다 표시하되 저장소 사본을 호출했습니다.
 - 넓은 description은 요약 요청에도 3/3 skill을 호출시켰고, description이 겹치는 두 skill은 요청 어휘에 따라 갈렸습니다.
 - 같은 본문을 프롬프트에 붙였을 때 0/3, skill로 두었을 때 3/3이 판정을 통과했습니다.
-- Gemini CLI와 Cursor는 실행하지 않고 공식 문서만 확인했습니다. 본문에서는 [문서 확인]으로 구분합니다.
+- Gemini CLI·Antigravity CLI·Cursor(현재 이름 Grok Build)는 실행하지 않고 공식 문서만 확인했습니다. 본문에서는 [문서 확인]으로 구분합니다.
 
 ## 검증 표기
 

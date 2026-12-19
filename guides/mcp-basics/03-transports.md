@@ -46,7 +46,7 @@ server.run(transport="stdio")
 
 `print("starting notes server")`를 stdout에 한 줄 넣어 봤습니다 [실행 검증 · 실습 04].
 
-- SDK 2.1.1 client: `ValidationError: Invalid JSON … input_value='starting notes server'`를 stderr에 찍고 **그 줄을 버린 뒤 계속 진행**. 도구 목록 정상.
+- SDK 2.1.1 client: `ValidationError: Invalid JSON … input_value='starting notes server'`를 stderr에 찍고 **그 줄을 버린 뒤 계속 진행**. 도구 목록 정상. 2026-12-19에 SDK 2.4.0으로 다시 해도 같았습니다.
 - Claude Code 2.1.251: 연결 `connected`, 도구 호출 정상. 도구 실행 중간에 `print()`를 넣어도 같았습니다.
 
 즉 확인한 두 클라이언트 버전은 잘못된 줄을 **건너뜁니다.** 그러나 이것은 규격 위반이고, 줄을 버리는 것은 클라이언트 재량입니다. 다른 host나 이전 판 클라이언트가 어떻게 하는지는 확인하지 못했습니다 [미검증]. 지금 동작하더라도 **stdout에는 MCP 메시지만 쓰는 것이** 규칙입니다. 특히 서버가 import하는 라이브러리가 stdout에 무언가를 찍는 경우가 흔해서, 로그 설정을 stderr로 돌려 두는 습관이 필요합니다.

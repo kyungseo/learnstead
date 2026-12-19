@@ -23,7 +23,7 @@
 
 둘 다 **컨텍스트이지 강제 수단은 아닙니다.** 차이는 저자와 수명입니다. 지시문은 팀이 합의해 git에 넣는 것이고, memory는 에이전트가 작업에서 배운 것을 사용자 장비에 남깁니다.
 
-Claude Code의 auto memory는 기본 제공됩니다. Codex의 local memory는 2026-09-02 현재 기본값이 꺼진 opt-in 기능이며 `~/.codex/memories`에 저장되고 `/memories`에서 관리합니다 [문서 확인]. 기능의 기본값과 세부 동작은 바뀔 수 있으므로 현재 설정을 확인합니다.
+Claude Code의 auto memory는 기본 제공됩니다. Codex의 local memory는 2026-12-19 현재도 기본값이 꺼진 opt-in 기능이며 `/memories`에서 관리합니다. 새로 켜면 `~/.codex/memories_v2`에 저장하고, 이미 `~/.codex/memories`가 있으면 그 폴더를 계속 씁니다 [문서 확인]. 기능의 기본값과 세부 동작은 바뀔 수 있으므로 현재 설정을 확인합니다.
 
 ## 2. Claude Code auto memory의 구조 [문서 확인]
 

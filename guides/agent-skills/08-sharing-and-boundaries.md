@@ -19,7 +19,7 @@
 | 팀·조직 | plugin(marketplace), Claude Code managed settings, Gemini extension, `gemini skills install <url>` | 설치·갱신을 도구가 관리. 이름 공간(`plugin:skill`)으로 충돌 방지 |
 | 공개 | 공개 git 저장소, skill 모음 저장소 | 아래 3절의 경계 검사 필수 |
 
-개인 폴더에 둔 skill은 **자기 장비에만** 있습니다. Cursor 문서는 사용자 레벨 skill이 클라우드 에이전트·원격 SSH·관리형 워커에 복사되지 않는다고 명시합니다 [문서 확인]. 팀과 나눌 skill은 프로젝트에 둡니다.
+개인 폴더에 둔 skill은 **자기 장비에만** 있습니다. Cursor 문서는 사용자 레벨 skill이 동기화하거나 팀에 게시하기 전에는 클라우드 에이전트와 원격 SSH 세션에 복사되지 않는다고 명시합니다 [문서 확인 · 2026-12-19]. 팀과 나눌 skill은 프로젝트에 둡니다.
 
 ## 2. plugin으로 묶기
 

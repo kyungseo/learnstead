@@ -24,9 +24,10 @@
 
 | 자료 | 무엇을 확인했나 | 쓰인 장 |
 | --- | --- | --- |
-| [Codex Docs — Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | `[agents]` 설정(`enabled`·`max_concurrent_threads_per_session`·`default_subagent_model`), `.codex/agents/*.toml`(`name`·`description`·`developer_instructions`·`sandbox_mode`), 내장 `default`·`worker`·`explorer`, 부모 sandbox·approval·AGENTS.md·skills 상속, 읽기 위주 권장·쓰기 병렬 신중, `/agent`, 결과 통합 반환 | 02·03·06 |
+| [Codex Docs — Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | `[agents]` 설정(`enabled`·`max_concurrent_threads_per_session`·`default_subagent_model`), `.codex/agents/*.toml`(`name`·`description`·`developer_instructions`·`sandbox_mode`), 내장 `default`·`worker`·`explorer`, 부모 sandbox·approval·AGENTS.md·skills 상속, 읽기 위주 권장·쓰기 병렬 신중, 결과 통합 반환. 스레드를 오가는 명령은 현재 `/subagents` | 02·03·06 |
 | [Codex Docs — Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) | `features.multi_agent`(기본 on)와 도구 `spawn_agent`·`send_input`·`resume_agent`·`wait_agent`·`close_agent`, `agents.<이름>.config_file` | 03 |
-| [Codex Docs — Worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) | 데스크톱 앱 전용, `$CODEX_HOME/worktrees`, detached HEAD, 최근 15개 보존 | 04 |
+| [Codex Docs — Worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) | `$CODEX_HOME/worktrees`, detached HEAD, 최근 15개 보존, `.worktreeinclude`. 초판에는 데스크톱 앱 전용이었음 | 04 |
+| [Codex Docs — CLI commands](https://learn.chatgpt.com/docs/developer-commands) (2026-12-19, 0.179.0) | `--worktree`와 함께 못 쓰는 옵션, `/worktree`, `/subagents`, `--subagents`·`--no-subagents` | 02·03·04 |
 | [Codex Docs — Best practices](https://learn.chatgpt.com/guides/best-practices) | "bounded work"를 subagent에, 한 chat = 한 작업 단위, plan 먼저, `/compact` | 05 |
 | Codex CLI 출력 (`codex exec --json`, 세션 rollout) | 스트림에 `wait`만 나오고 `spawn_agent`는 rollout에만 기록됨. `spawn_agent` 메시지 본문은 rollout에서 암호화됨. `fork_turns` 인자로 이력 전달. 실측에서 확인 | 03·06·실습 |
 
@@ -38,6 +39,12 @@
 - [Codex Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents): 정의 파일·상속·쓰기 병렬 경계.
 
 나머지 항목의 확인일은 위 표의 2026-09-06을 유지합니다.
+
+## 2026-12-19 재확인 범위
+
+- [Claude Code Subagents](https://code.claude.com/docs/en/sub-agents) (2.1.353): fork 모드의 기본값과 끄는 방법, 동시 수 한도, 설명 예산 경고.
+- [Claude Code 병렬 실행](https://code.claude.com/docs/en/agents)·[Dynamic workflows](https://code.claude.com/docs/en/workflows)·[Worktrees](https://code.claude.com/docs/en/worktrees)·[Agent teams](https://code.claude.com/docs/en/agent-teams): 소개하는 방식의 추가, 동시 실행 한도. worktree 규칙과 팀의 실험 상태는 바뀌지 않았습니다.
+- Codex의 Subagents·Configuration reference·Worktrees·CLI commands와 `codex exec --help`(0.179.0): 세션 단위 `--worktree`, subagent 켜고 끄기.
 
 ## 2차 자료
 
@@ -54,6 +61,8 @@
 - Codex subagent의 중첩 깊이 한도, 대화 이력 상속의 기본값(문서에 명시 없음. 실측에서 `fork_turns: "all"`이 관측됐으나 기본 동작인지는 확인하지 못함).
 - agent teams·dynamic workflows·agent view의 실제 동작. 문서로만 확인했고 실행하지 않았습니다.
 - Claude Code 데스크톱 앱과 Codex 데스크톱 앱의 worktree 동작. CLI만 실측했습니다.
+- Codex CLI `--worktree`의 실제 동작. 공식 문서와 도움말로 옵션만 확인했습니다.
+- Claude가 스스로 fork를 고르는 빈도와 그 결과. 문서로만 확인했습니다.
 
 <!-- learnstead:footer:start -->
 

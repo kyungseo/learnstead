@@ -91,7 +91,7 @@ CLI 자체가 오류로 끝나면 batch는 해당 행과 `cli_rc`를 기록한 �
 rm -rf ~/ctx-workshop/runs ~/ctx-workshop/results.tsv
 ```
 
-원본 fixture와 사용자 지시문은 직접 수정하지 않습니다. 실습 파일은 홈 디렉터리 아래에 생기며, CLI가 자신의 설정·세션 기록을 추가할 수 있습니다. 사용자 레벨 `~/.claude/CLAUDE.md`·`~/.codex/AGENTS.md`가 있으면 실험에 함께 로드되므로 결과를 읽을 때 감안합니다.
+원본 fixture와 사용자 지시문은 직접 수정하지 않습니다. 실습 파일은 홈 디렉터리 아래에 생기며, CLI가 자신의 설정·세션 기록을 추가할 수 있습니다. 사용자 레벨 `~/.claude/CLAUDE.md`·`~/.codex/AGENTS.md`가 있으면 실험에 함께 로드되므로 결과를 읽을 때 감안합니다. Claude Code 2.1.277부터는 `CLAUDE.md`가 없는 V0에서 상위 폴더의 `AGENTS.md`도 읽습니다. 실습 폴더의 상위 폴더에 `AGENTS.md`가 없는지 먼저 확인합니다.
 
 ## 실행 기록
 

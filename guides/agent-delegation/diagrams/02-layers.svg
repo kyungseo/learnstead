@@ -33,7 +33,7 @@
   <g transform="translate(46 240) scale(0.8333)"><path d="M5 19 H12 A4 4 0 0 0 12 11 H8 A4 4 0 0 1 8 3 H19" fill="none" data-stroke-role="edge-line" stroke="#2E6DA4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>
   <text x="86" y="234" font-size="12.5" font-weight="700" data-fill-role="edge-ink" fill="#193C5A" text-anchor="start" dominant-baseline="central">② 병렬 세션</text>
   <text x="86" y="253" font-size="10.5" data-fill-role="edge-ink" fill="#193C5A" text-anchor="start" dominant-baseline="central">worktree마다 세션 하나 · 사람이 터미널을 열고 조정</text>
-  <text x="86" y="269" font-size="10" data-fill-role="muted" fill="#636A75" text-anchor="start" dominant-baseline="central">Claude Code --worktree · Codex 앱 worktree / CLI는 git worktree add</text>
+  <text x="86" y="269" font-size="10" data-fill-role="muted" fill="#636A75" text-anchor="start" dominant-baseline="central">Claude Code --worktree · Codex --worktree · 직접 만든 git worktree</text>
   <rect x="376" y="226" width="84" height="20" rx="10" data-fill-role="surface" fill="#FFFFFF" data-stroke-role="compute-line" stroke="#3F8F72" stroke-width="1" />
   <text x="418" y="236" font-size="10" font-weight="700" data-fill-role="compute-ink" fill="#234F3F" text-anchor="middle" dominant-baseline="central">부분 실측</text>
 
