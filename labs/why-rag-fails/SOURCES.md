@@ -6,14 +6,14 @@
 
 **RAG는 왜 틀리는가에서** version에 따라 달라질 수 있는 핵심 정보와 그 근거가 되는 자료를 연결합니다.
 
-- 마지막 확인일: 2026-08-30
+- 마지막 확인일: 실행 도구와 모델은 2026-12-19, 방법·원리의 논문과 평가 문서는 2026-08-30
 - `문서 확인`은 공식 문서·model card·논문 원문을 읽었다는 뜻이며, 명령 실행 성공을 뜻하지 않습니다. 직접 실행한 결과는 [VALIDATION.md](VALIDATION.md)에 있습니다.
 
 ## 실행 도구
 
 | 범위 | 확인한 내용 | 1차 자료 | 상태 |
 | --- | --- | --- | --- |
-| Ollama OpenAI 호환 | `/v1/chat/completions`, `/v1/embeddings`, `response_format`(JSON schema) 지원 | [Ollama OpenAI compatibility](https://github.com/ollama/ollama/blob/main/docs/openai.md) | 문서 확인 |
+| Ollama OpenAI 호환 | `/v1/chat/completions`, `/v1/embeddings`, `response_format`(JSON schema) 지원 | [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility) | 문서 확인 |
 | Ollama 구조화 출력 | JSON schema로 출력 형식 강제 (`graph_minimal.py`의 트리플) | [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) | 문서 확인 |
 | OpenAI Python SDK | `base_url` 교체, `embeddings.create`, `chat.completions.create` | [openai-python](https://github.com/openai/openai-python) | 문서 확인 |
 | NetworkX | `DiGraph`, `to_undirected`, 이웃 탐색 | [NetworkX documentation](https://networkx.org/documentation/stable/) | 문서 확인 |
