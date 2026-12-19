@@ -14,8 +14,8 @@ RAG가 된다는 것, 그리고 답이 나왔을 때 **근거가 답을 정말 �
 스크립트로 실패를 일부러 만들어 보는 일은 [실습: RAG는 왜 틀리는가](../../labs/why-rag-fails/README.md)가 맡습니다. 가이드를 읽지 않았어도 이
 튜토리얼은 그대로 따라 할 수 있습니다.
 
-> **검증 상태:** 아래 전체 경로(색인 → 검색 → 생성, 선택 단계인 Chroma 포함)를 Apple M4 Pro·24GB Mac, Ollama 0.33.0,
-> `bge-m3`·`gemma3:4b`에서 실제로 실행했습니다. `[실행 검증 · 2026-08-30]` 본문의 "실제 출력"은 그때 관찰한 출력입니다.
+> **검증 상태:** 아래 전체 경로(색인 → 검색 → 생성, 선택 단계인 Chroma 포함)를 Apple M4 Pro·24GB Mac, Ollama 0.40.5,
+> `bge-m3`·`gemma3:4b`에서 실제로 실행했습니다. `[실행 검증 · 2026-12-19]` 본문의 "실제 출력"은 그때 관찰한 출력입니다.
 > 모델·버전이 다르면 답의 표현과 점수가 달라지므로 각 단계의 성공 판정 기준으로 확인하세요. 상세는 [검증 기록](VALIDATION.md).
 
 **[준비 확인 → 아래 §지원 환경](#지원-환경과-사전-준비)** · **[바로 시작 → 01 단계별로 만들기](01-build.md)**
@@ -31,14 +31,14 @@ RAG가 된다는 것, 그리고 답이 나왔을 때 **근거가 답을 정말 �
 
 | 항목 | 요구 사항 | 확인 방법 |
 | --- | --- | --- |
-| Ollama | 실행 중 (버전 0.33.0에서 확인) | `curl http://localhost:11434/` → `Ollama is running` |
+| Ollama | 실행 중 (버전 0.40.5에서 확인) | `curl http://localhost:11434/` → `Ollama is running` |
 | 모델 | `bge-m3`(임베딩), `gemma3:4b`(대화) | `ollama pull bge-m3`, `ollama pull gemma3:4b` 후 `ollama list` |
 | Python | 3.10 이상 (3.14에서 확인) | `python3 --version` |
 | 패키지 | `openai` (02 선택 단계는 `chromadb` 추가) | `pip install openai` |
 | 디스크 | 모델 두 개 약 4.5GB | — |
 | 메모리 | 통합 메모리 또는 GPU 8GB 이상 권장 (24GB에서 확인) | — |
 
-`[문서 확인 · 2026-08-30]` 모델 태그는 Ollama library에서, 패키지는 PyPI에서 확인할 수 있습니다. 모델을 띄우는 방법 자체가 처음이라면
+`[문서 확인 · 2026-12-19]` 모델 태그는 Ollama library에서, 패키지는 PyPI에서 확인할 수 있습니다. 모델을 띄우는 방법 자체가 처음이라면
 [내 장비에서 LLM 직접 실행하기](../../guides/local-llm/README.md)를 먼저 보세요.
 
 > 대화 모델은 Ollama library의 다른 모델로 바꿔도 됩니다. 단 **임베딩 모델은 색인과 질의에서 같아야** 하므로 스크립트 상단의
@@ -67,7 +67,7 @@ RAG가 된다는 것, 그리고 답이 나왔을 때 **근거가 답을 정말 �
 | `Connection refused` | Ollama가 떠 있는가 (`curl http://localhost:11434/`) |
 | `model "bge-m3" not found` | `ollama pull bge-m3` 실행 여부, `ollama list` |
 | `ModuleNotFoundError: openai` | 같은 Python 환경에 `pip install openai`를 했는가 (`python3 -m pip install openai`) |
-| 첫 질문이 10초 넘게 걸림 | 첫 호출은 모델을 메모리에 올리는 시간이 포함됩니다(작성 환경 8초, 이후 1~3초) |
+| 첫 질문이 10초 넘게 걸림 | 첫 호출은 모델을 메모리에 올리는 시간이 포함됩니다(작성 환경 약 9초, 이후 1~3초) |
 | 근거는 맞는데 답이 근거와 다름 | 프롬프트·근거 배열·입력 잘림·생성 결과 확인 — [실습 ④](../../labs/why-rag-fails/02-generation-failure.md) |
 | 근거에 엉뚱한 조각만 있음 | 질문을 바꿔 보고, 그래도 그러면 [실습 ①·③](../../labs/why-rag-fails/01-retrieval-failures.md) |
 
@@ -78,8 +78,8 @@ RAG가 된다는 것, 그리고 답이 나왔을 때 **근거가 답을 정말 �
 
 | 항목 | 값 |
 | --- | --- |
-| 실행일 | 2026-08-30 |
-| 환경 | Apple M4 Pro, 통합 메모리 24GB, macOS 26.6.2, Python 3.14.7, `openai` 3.6.0, `chromadb` 1.5.9, Ollama 0.33.0 |
+| 실행일 | 2026-12-19 (첫 실행 2026-08-30) |
+| 환경 | Apple M4 Pro, 통합 메모리 24GB, macOS 27.3, Python 3.14.7, `openai` 3.74.1, `chromadb` 1.5.9, Ollama 0.40.5 |
 | 모델 | `bge-m3` (1,024차원) · `gemma3:4b` (Q4_K_M), 적용 context 4,096 |
 | 결과 | 질문 4건 모두 정답 조각이 1~2위로 검색되고 답이 근거와 일치. 첫 질문은 top-k 3에서 기한만 답하고 top-k 8에서 한도까지 답함. Chroma 경로 점수 동일 |
 

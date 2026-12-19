@@ -5,6 +5,7 @@
   python3 graph_minimal.py --build                 # 색인 시점: graph_docs/*.md → 트리플 추출 → graph.json
   python3 graph_minimal.py "검색 고도화 프로젝트 담당자가 속한 팀의 팀장은 누구인가요?"
   python3 graph_minimal.py "질문" --hops 2         # 탐색 깊이 조절 (기본 3)
+  python3 graph_minimal.py "질문" --start "검색 고도화 프로젝트"   # 탐색을 시작할 개체를 직접 지정
   python3 graph_minimal.py --reset
 
 전제: Ollama 실행 중, `ollama pull gemma3:4b`, `pip install openai networkx`
@@ -121,9 +122,11 @@ def neighborhood(graph: nx.DiGraph, seeds: list[str], hops: int) -> list[tuple[s
     return facts
 
 
-def ask(question: str, hops: int):
+def ask(question: str, hops: int, start: str | None = None):
     graph = load()
-    seeds = seed_entities(question, graph)
+    if start and start not in graph:
+        sys.exit(f"그래프에 '{start}' 개체가 없습니다. --build 출력에서 이름을 확인하세요.")
+    seeds = [start] if start else seed_entities(question, graph)
     facts = neighborhood(graph, seeds, hops)
     print(f"출발 개체: {seeds}  ·  {hops}홉 이내 사실 {len(facts)}개\n")
     if not facts:
@@ -154,6 +157,7 @@ def main():
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--hops", type=non_negative_int, default=3, help="탐색 깊이 (0 이상)")
+    ap.add_argument("--start", help="탐색을 시작할 개체 이름 (생략하면 질문에 이름이 나오는 개체 전부)")
     args = ap.parse_args()
     if args.reset:
         GRAPH_FILE.unlink(missing_ok=True)
@@ -161,7 +165,7 @@ def main():
     elif args.build:
         build()
     elif args.question:
-        ask(args.question, args.hops)
+        ask(args.question, args.hops, args.start)
     else:
         ap.error("--build, --reset 또는 질문 중 하나가 필요합니다")
 
