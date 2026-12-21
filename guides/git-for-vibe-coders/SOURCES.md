@@ -6,7 +6,7 @@
 
 **AI로 코딩하는 사람을 위한 Git에서** 버전에 따라 달라질 수 있는 정보와 그 근거 자료를 연결합니다.
 
-- 마지막 전체 확인일: 2026-08-27
+- 마지막 전체 확인일: 2026-12-21 — 아래 링크를 모두 다시 열어 확인하고, 옮겨진 Git 설치 안내와 GitHub Secret scanning 문서의 주소를 바꿨습니다.
 - 2026-09-13 부분 확인: [Pro Git의 중앙 집중식·분산형 구분](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control), `restore`의 기본 복원 기준과 `reset --hard`의 삭제 범위, [GitHub의 commit 이메일 설정](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)을 재확인했습니다. 기존 실행 결과를 재실행한 것은 아닙니다.
 - `문서 확인`은 공식 문서를 읽었다는 뜻이며, 명령 실행 성공을 뜻하지 않습니다.
 - Git 명령의 동작은 오래 안정적이지만, GitHub 웹 화면과 인증 방식은 바뀝니다.
@@ -23,9 +23,9 @@
 | `git pull` | fetch 후 설정에 따라 merge 또는 rebase로 통합되는 동작 | [git-pull](https://git-scm.com/docs/git-pull) | 문서 확인 |
 | `git worktree` | 여러 branch의 동시 checkout, worktree별 HEAD·index, add/list/remove/prune, 같은 branch 중복 checkout 보호, submodule 제약 | [git-worktree](https://git-scm.com/docs/git-worktree) | 문서 확인 |
 | `.gitignore` 문법 | 패턴 규칙, `check-ignore` | [gitignore](https://git-scm.com/docs/gitignore) | 문서 확인 |
-| 설치 (Windows) | Git for Windows 설치 옵션과 Git Bash | [Git 다운로드](https://git-scm.com/download/win) | 문서 확인 |
-| 설치 (macOS) | Xcode 명령줄 도구 경유 설치 | [Git 다운로드 (macOS)](https://git-scm.com/download/mac) | 문서 확인 |
-| 기본 브랜치 이름 | `init.defaultBranch` 설정 | [git-config](https://git-scm.com/docs/git-config) | 문서 확인 |
+| 설치 (Windows) | Git for Windows 설치 옵션(기본 편집기·기본 브랜치 이름)과 Git Bash | [Git 설치 (Windows)](https://git-scm.com/install/windows) | 문서 확인 |
+| 설치 (macOS) | Xcode 명령줄 도구 경유 설치 | [Git 설치 (macOS)](https://git-scm.com/install/mac) | 문서 확인 |
+| 기본 브랜치 이름 | `init.defaultBranch` 설정. 설정하지 않을 때의 기본값은 현재 `master`이고 Git 3.0에서 `main`으로 바뀜 | [git-config](https://git-scm.com/docs/git-config) · [git-init](https://git-scm.com/docs/git-init) | 문서 확인 |
 | 개념 전반 | 스냅샷 모델, 세 상태, 브랜치 | [Pro Git (한국어)](https://git-scm.com/book/ko/v2) | 문서 확인 |
 
 ## GitHub
@@ -36,7 +36,7 @@
 | 인증 | 비밀번호 인증 폐지, Personal Access Token, Credential Manager | [GitHub Docs — Authentication](https://docs.github.com/authentication) | 문서 확인 |
 | PR | Pull Request의 개념과 만드는 흐름 | [GitHub Docs — Pull requests](https://docs.github.com/pull-requests) | 문서 확인 |
 | Collaborator | 개인 저장소에 협업자 초대 | [GitHub Docs — Collaborators](https://docs.github.com/account-and-profile) | 문서 확인 |
-| Secret scanning | 유출된 키 자동 감지 기능의 범위 | [GitHub Docs — Secret scanning](https://docs.github.com/code-security/secret-scanning) | 문서 확인 |
+| Secret scanning | 유출된 키 자동 감지 기능의 범위 | [GitHub Docs — Secret scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning) | 문서 확인 |
 | `gh` CLI | `gh pr create` | [GitHub CLI manual](https://cli.github.com/manual/) | 문서 확인 |
 | 저장소 공개 범위 변경 | visibility 변경 전 영향과 보안 기능 차이 | [GitHub Docs — Setting repository visibility](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) | 문서 확인 |
 | Release | tag를 기반으로 한 GitHub Release 생성과 asset | [GitHub Docs — Managing releases](https://docs.github.com/repositories/releasing-projects-on-github/managing-releases-in-a-repository) | 문서 확인 |
@@ -45,7 +45,7 @@
 
 | 범위 | 확인한 내용 | 자료 | 상태 |
 | --- | --- | --- | --- |
-| `github-release-guide` 0.9.0 | 기존 Private github.com 저장소의 첫 Public 전환과 공개 저장소의 version release, Assess·Guided mode, 변경별 승인과 사후 검증 경계 | [Skillstead — github-release-guide](https://github.com/kyungseo/skillstead/tree/main/skills/github-release-guide) | 자료 확인 |
+| `github-release-guide` 0.9.1 | 기존 Private github.com 저장소의 첫 Public 전환과 공개 저장소의 version release, Assess·Guided mode, 변경별 승인과 사후 검증 경계 | [Skillstead — github-release-guide](https://github.com/kyungseo/skillstead/tree/main/skills/github-release-guide) | 자료 확인 |
 
 ## 관례·전략
 

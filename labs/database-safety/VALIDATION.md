@@ -47,6 +47,10 @@ python3 code/sqlite_lab.py list --db practice.sqlite
 
 메모리 저장의 소멸은 SQLite 설정의 정상 동작입니다. 지속 저장이 필요한 앱의 요구사항과 비교할 때 실패 사례로 사용하는 것입니다. `PASS`는 정해 둔 차이를 관찰했다는 의미입니다.
 
+### 재실행 · 2026-12-21
+
+macOS 27.3·arm64, Python 3.14.7(내장 SQLite 3.54.0)에서 위 명령을 같은 순서로 다시 실행했습니다. 자동 비교 6개 `PASS`, 수동 중복 추가의 `UNIQUE constraint failed: books.title`(종료 코드 1), reset 뒤 `[]`까지 결과가 같았습니다. 아래 Supabase·PostgreSQL 경로는 이번에 다시 실행하지 않았습니다.
+
 ## Supabase·PostgreSQL — 실행 검증 · 2026-09-13
 
 | 항목 | 실제 환경·조건 |
