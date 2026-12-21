@@ -33,7 +33,7 @@ additional_redirect_urls = []
 jwt_expiry = 3600
 enable_signup = false
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = false
 [edge_runtime]
 enabled = false

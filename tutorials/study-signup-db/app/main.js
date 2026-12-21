@@ -3,7 +3,8 @@ let config,session=null;
 function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error);}
 function node(tag,text,className){const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(className)element.className=className;return element;}
 async function api(endpoint,method='GET',body){
- const response=await fetch(config.url+endpoint,{method,headers:{apikey:config.anonKey,Authorization:'Bearer '+(session?.access_token||config.anonKey),'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)});
+ const headers={apikey:config.publishableKey,'Content-Type':'application/json',Prefer:'return=representation'};if(session)headers.Authorization='Bearer '+session.access_token;
+ const response=await fetch(config.url+endpoint,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
  const raw=await response.text();const data=raw?JSON.parse(raw):null;
  if(!response.ok){const code=data?.code;throw new Error(code==='23505'?'이미 신청한 모임입니다.':code==='23514'?'정원이 찼거나 입력값이 허용 범위를 벗어났습니다.':response.status===401?'로그인 시간이 지났습니다. 다시 로그인해 주세요.':data?.message||data?.error_description||'요청을 처리하지 못했습니다.');}return data;
 }

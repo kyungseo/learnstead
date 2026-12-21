@@ -119,6 +119,10 @@ npm run verify
 
 명시적 초기화로 새로 만든 DB에서도 같은 14개 판정을 다시 통과했습니다. 신청·메모를 남긴 상태의 중지·재시작 보존과 초기화 전후 비교는 [튜토리얼 검증 기록](../../tutorials/study-signup-db/VALIDATION.md)에 있습니다.
 
+### 재실행 · 2026-12-22 — Supabase CLI 3.7.0과 새 API 키
+
+macOS 27.3·arm64, Node.js 24.24.0, Supabase CLI 3.7.0, PostgreSQL 17.12, Docker 29.10.2에서 실행했습니다. 검증 도구가 기존 `anon`·`service_role` 대신 `publishable`·`secret` 키를 쓰도록 바꾼 뒤 같은 `npm run verify`를 실행했습니다. 2026-09에 만든 DB를 이어 쓴 경우와 명시적 초기화로 새로 만든 DB 모두에서 14개 판정과 관찰값 27개를 통과했습니다. 관찰값의 HTTP 상태와 `SQLSTATE`는 위 기록과 같았고, 종료 후 신청과 정원 카운터는 0이었습니다.
+
 ## 확인하지 않은 범위
 
 - Node.js 24 이외의 메이저 버전, Windows·Linux 실환경, 호스팅된 Supabase, 인터넷 공개 배포

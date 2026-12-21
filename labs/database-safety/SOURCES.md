@@ -4,11 +4,11 @@
 [← 자료 소개](README.md) · [학습 자료 목록](../../README.md)
 <!-- learnstead:nav:end -->
 
-확인일은 2026-09-13입니다. 아래는 공식 문서를 읽어 확인한 내용이며, 이 예제의 실제 실행 결과는 [VALIDATION.md](VALIDATION.md)에서 따로 확인합니다. 문서의 `current` 주소는 나중에 다른 버전을 가리킬 수 있습니다.
+확인일은 2026-09-13이며, Node.js·API 키·CLI 항목은 2026-12-22에 다시 확인했습니다. 아래는 공식 문서를 읽어 확인한 내용이며, 이 예제의 실제 실행 결과는 [VALIDATION.md](VALIDATION.md)에서 따로 확인합니다. 문서의 `current` 주소는 나중에 다른 버전을 가리킬 수 있습니다.
 
 | 주제 | 공식 출처 | 사용한 범위 | 상태 |
 | --- | --- | --- | --- |
-| Node.js 버전 | [Node.js Releases](https://nodejs.org/en/about/previous-releases) | Node.js 24의 LTS 상태. 예제 실행 기준은 검증한 24.19.0 | 문서 확인 |
+| Node.js 버전 | [Node.js Releases](https://nodejs.org/en/about/previous-releases), [Release 일정](https://github.com/nodejs/Release#release-schedule) | Node.js 24는 2028-04-30까지 지원되는 LTS이며 최신 LTS는 26(2026-12-22). 예제 실행 기준은 검증한 24.24.0 | 문서 확인 |
 | 로컬 Supabase | [Local Development](https://supabase.com/docs/guides/local-development) | CLI·Docker 전제, 로컬 서비스, 외부 공개 금지 | 문서 확인 |
 | 행 단위 접근 | [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) | 테이블 권한·행 정책, 사용자별 제한 | 문서 확인 |
 | API 키 | [API keys](https://supabase.com/docs/guides/getting-started/api-keys) | 공개용 키와 서버의 높은 권한 키 구분 | 문서 확인 |
