@@ -11,41 +11,46 @@
 
 | 경로 | 상태 | 확인 범위 |
 | --- | --- | --- |
-| 문서 구조와 내부 링크 | 통과 | 2026-08-24 로컬 링크·이미지 경로 전수 검사 |
+| 문서 구조와 내부 링크 | 통과 | 2026-12-21 `python3 tools/validate.py --public` |
+| 외부 링크 | 통과 | 2026-12-21 이 자료의 외부 주소 21개가 모두 응답(localhost 예시 제외) |
 | 실습 코드 문법 | 통과 | 2026-08-24 `chat.py`·`extract.py`·`agent_readonly.py`·`test_tools.py` 구문 검사 |
-| 도구 구현 (모델 호출 없음) | 통과 | 2026-08-24 경계 단위 테스트 7건: 계산 크기·코드 실행·경로·확장자·검색어·fixture 예외. 왕복·총 호출 상한은 코드 경로 확인 |
-| README 5분 경로 (`hello.py`) | 실행 검증 | 2026-08-23 한국어 한 문장 응답 |
-| 02 `curl` 요청 | 실행 검증 | 2026-08-23 `choices`·`usage`·`finish_reason: stop`, `system_fingerprint: fp_ollama` 관찰 |
-| 03 대화 프로그램 (기록·스트리밍·length·오류) | 실행 검증 | 2026-08-23 네 판정 전부 관찰 (아래) |
-| 04 선언 상한 vs 적용 창 | 실행 검증 | 2026-08-23 qwen3:4b `ollama show` 262,144 vs `ollama ps` 4,096 |
+| 도구 구현 (모델 호출 없음) | 통과 | 2026-12-21 경계 단위 테스트 7건 다시 통과(처음 확인 2026-08-24): 계산 크기·코드 실행·경로·확장자·검색어·fixture 예외. 왕복·총 호출 상한은 코드 경로 확인 |
+| README 5분 경로 (`hello.py`) | 실행 검증 | 2026-12-21 한국어 한 문장 응답 |
+| 02 `curl` 요청 | 실행 검증 | 2026-12-21 `choices`·`usage`·`finish_reason: stop`, `system_fingerprint: fp_ollama` 관찰. `usage`에 `prompt_tokens_details.cached_tokens`가 함께 옴 |
+| 03 대화 프로그램 (기록·스트리밍·length·오류) | 실행 검증 | 2026-12-21 네 판정 전부 관찰 (아래) |
+| 04 선언 상한 vs 적용 창 | 실행 검증 | 2026-12-21 qwen3:4b `ollama show` 262,144 vs `ollama ps` 4,096 |
 | 04 context 창 변경 (Modelfile·환경변수) | 미검증 | 공식 문서로만 확인 |
-| 05 구조화 출력 (`extract.py`) | 실행 검증 | 2026-08-23 스키마 강제 성공 · 프롬프트만 → 코드 펜스로 파싱 실패 · 없는 정보 → 지어낸 제목에 confidence 0.9 |
-| 07 agent 도구 호출 루프 | 실행 검증 | 2026-08-23 계산기·검색→목록→읽기·없는 문서·상한 1 (아래) |
-| 08 시나리오 ①~④ | 실행 검증 | 2026-08-23 전 명령 실행. ② 호출 없이 형식만 누출(4/4), ③ 반복 대신 가짜 도구 실행 텍스트 (아래) |
+| 05 구조화 출력 (`extract.py`) | 실행 검증 | 2026-12-21 스키마 강제 성공 · 프롬프트만 → 코드 펜스로 파싱 실패 · 없는 정보 → 지어낸 제목에 confidence 0.9 |
+| 07 agent 도구 호출 루프 | 실행 검증 | 2026-12-21 계산기·검색→목록→읽기·없는 문서·상한 1 (아래) |
+| 08 시나리오 ①~④ | 실행 검증 | 2026-12-21 전 명령 실행. ② 호출 없이 형식만 누출(4/4), ③ 반복 대신 가짜 도구 실행 텍스트 (아래) |
 | SVG 다이어그램 | 통과 | 2026-08-24 21개 소스 lint 0 error·0 warning, Chromium 2× PNG 렌더, 시각 QA (상세는 아래) |
 
 ## 기준 장비
 
 실습의 모델 호출 경로를 실행 검증할 때 아래 표를 채웁니다. 일련번호, 하드웨어 UUID, 개인 디렉터리는 기록하지 않습니다.
 
-| 항목 | 값 |
-| --- | --- |
-| 확인일 | 2026-08-23 |
-| 하드웨어 | Apple M4 Pro, 통합 메모리 24GB |
-| OS | macOS 26.6.2 |
-| 설치 확인 | Python 3.14.6(venv), `openai` 3.3.1, Ollama 0.32.7 |
-| 실행 모델 | `gemma3:4b` (`a2af6cc3eb7f`, 3.3GB, Q4_K_M) · `qwen3:4b` (`359d7dd4bcda`, 2.5GB, Q4_K_M, Capabilities: completion·tools·thinking) |
-| 적용 context | `ollama ps` CONTEXT 4,096 (qwen3:4b 선언 상한 262,144) |
+| 항목 | 2026-08-23 | 2026-12-21 |
+| --- | --- | --- |
+| 하드웨어 | Apple M4 Pro, 통합 메모리 24GB | 같은 장비 |
+| OS | macOS 26.6.2 | macOS 27.3 |
+| 설치 확인 | Python 3.14.6(venv), `openai` 3.3.1, Ollama 0.32.7 | Python 3.14.7(venv), `openai` 3.74.1, Ollama 0.40.5 |
+| 대화 모델 | `gemma3:4b` (`a2af6cc3eb7f`, 3.3GB, Q4_K_M) | `gemma3:4b` (`68ceab7e468a`, 3.4GB, Q4_K_M, Capabilities: completion·vision) |
+| 도구 호출 모델 | `qwen3:4b` (`359d7dd4bcda`, 2.5GB, Q4_K_M, Capabilities: completion·tools·thinking) | 같은 ID |
+| 적용 context | `ollama ps` CONTEXT 4,096 (qwen3:4b 선언 상한 262,144) | 같음 |
 
-## 실행 결과 (2026-08-23)
+## 실행 결과 (2026-12-21)
 
-모델 호출 1건당 gemma3:4b 약 5~15초, qwen3:4b(thinking 포함) 약 12~30초였습니다.
+2026-08-23에 실행한 명령을 같은 순서로 다시 실행했고, 판정은 모두 그때와 같았습니다. 아래 표는 이번 실행의 결과이며, 값이 달라진
+곳은 따로 적었습니다. 작성 환경에서는 별도 포트로 띄운 Ollama 서버에 연결하려고 실습 코드의 주소(`base_url`)만 바꿔 실행했습니다.
+
+명령 한 번에 걸린 시간은 gemma3:4b 약 5초, qwen3:4b agent(모델 호출 2~4번, thinking 포함) 약 20~30초였습니다. 2026-08-23
+기록은 모델 호출 1건당 gemma3:4b 약 5~15초, qwen3:4b 약 12~30초입니다.
 
 | 명령 | 관찰 | 판정 |
 | --- | --- | --- |
 | 03 이름 기억 → 질문 | prompt 52 → 81 토큰, "박지호입니다" | 기록 동작 |
-| 03 `/reset` → 질문 | prompt 46 토큰, "모르겠습니다" | 기록이 상태의 전부 |
-| 03 `--max-tokens 30` 긴 답 | `finish=length · completion 30` | 잘림 감지 |
+| 03 `/reset` → 질문 | prompt 46 토큰, "모릅니다"(2026-08-23에는 "모르겠습니다") | 기록이 상태의 전부 |
+| 03 `--max-tokens 30` 긴 답 | `finish=length · prompt 53 · completion 30` | 잘림 감지 |
 | 03 `--base-url http://localhost:9/v1` | `[오류] APIConnectionError: Connection error.` 후 계속 | 오류 처리 |
 | 05 스키마 강제 | 5필드 JSON, confidence 0.95, 파싱 성공 | 형식 보장 |
 | 05 `--no-schema` | ```` ```json ```` 펜스 → `JSON 파싱 실패` | 프롬프트 지시만으로는 형식을 지키지 못함 |

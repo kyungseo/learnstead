@@ -39,25 +39,33 @@ curl -s http://localhost:11434/v1/chat/completions \
 ```
 
 **★ 성공 판정:** JSON이 돌아오고 그 안에 `"choices"` 배열과 `"content"` 문자열이 있습니다. 아래는 작성 환경에서 실제로 받은
-응답입니다(내용은 실행마다 다릅니다). `[실행 검증 · 2026-08-23]`
+응답입니다(내용은 실행마다 다릅니다). `[실행 검증 · 2026-12-21]`
 
 ```json
 {
-  "id": "chatcmpl-641",
+  "id": "chatcmpl-429",
   "object": "chat.completion",
-  "created": 1787491739,
+  "created": 1797840729,
   "model": "gemma3:4b",
   "system_fingerprint": "fp_ollama",
   "choices": [
     {
       "index": 0,
-      "message": { "role": "assistant", "content": "사용자의 장치에서 실행되는 대규모 언어 모델을 의미합니다." },
+      "message": { "role": "assistant", "content": "로컬 LLM(Large Language Model)은 사용자의 장치(컴퓨터, 서버 등)에서 실행되어 데이터를 인터넷에 연결하지 않고도 텍스트를 생성하고 이해할 수 있는 대규모 언어 모델입니다." },
       "finish_reason": "stop"
     }
   ],
-  "usage": { "prompt_tokens": 31, "completion_tokens": 17, "total_tokens": 48 }
+  "usage": {
+    "prompt_tokens": 24,
+    "prompt_tokens_details": { "cached_tokens": 19 },
+    "completion_tokens": 50,
+    "total_tokens": 74
+  }
 }
 ```
+
+Ollama 0.40.5는 `usage`에 `prompt_tokens_details.cached_tokens`도 넣습니다. 앞선 요청과 겹치는 앞부분을 다시 계산하지 않고
+재사용한 토큰 수입니다. 이 예시는 같은 질문을 바로 앞에 보낸 뒤라 입력 24토큰 중 19토큰을 재사용했습니다. `[실행 검증 · 2026-12-21]`
 
 필드 이름은 OpenAI 형식을 따릅니다. `system_fingerprint`처럼 runtime이 자기 식으로 채우는 필드(`fp_ollama`)나 비워 두는
 필드가 있을 수 있으니, 앱 코드는 필요한 `choices`·`usage`·`finish_reason`의 존재 여부와 값을 확인하고, 추가 필드는 지원 여부를 확인한 뒤 사용합니다. `[해석]`
