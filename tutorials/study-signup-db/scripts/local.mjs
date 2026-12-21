@@ -22,8 +22,9 @@ export function sql(query, database = 'postgres') {
   return run('docker',['exec','-i',container,'psql','-X','-U',database === 'postgres' ? 'postgres' : 'supabase_admin','-d',database,'-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-At'],{input:query});
 }
 export async function request(config, endpoint, {token, method='GET', body, admin=false, prefer} = {}) {
-  const key = admin ? config.SERVICE_ROLE_KEY : config.ANON_KEY;
-  const response = await fetch(config.API_URL + endpoint, {method, headers:{apikey:key,Authorization:`Bearer ${token || key}`,'Content-Type':'application/json',...(prefer ? {Prefer:prefer} : {})},body:body === undefined ? undefined : JSON.stringify(body)});
+  // publishable·secret 키는 JWT가 아니므로 apikey 헤더로만 보낸다. Authorization에는 로그인 사용자 토큰만 넣는다.
+  const key = admin ? config.SECRET_KEY : config.PUBLISHABLE_KEY;
+  const response = await fetch(config.API_URL + endpoint, {method, headers:{apikey:key,...(token ? {Authorization:`Bearer ${token}`} : {}),'Content-Type':'application/json',...(prefer ? {Prefer:prefer} : {})},body:body === undefined ? undefined : JSON.stringify(body)});
   const raw = await response.text();
   return {status:response.status, ok:response.ok, data:raw ? JSON.parse(raw) : null};
 }
@@ -37,7 +38,7 @@ export async function setup(config) {
     if (!result.ok) throw new Error('연습 계정 생성 실패: '+JSON.stringify(result.data));
   }
   mkdirSync(path.join(app,'.local'),{recursive:true});
-  writeFileSync(path.join(app,'.local/public-config.json'),JSON.stringify({url:config.API_URL,anonKey:config.ANON_KEY}));
+  writeFileSync(path.join(app,'.local/public-config.json'),JSON.stringify({url:config.API_URL,publishableKey:config.PUBLISHABLE_KEY}));
   console.log('PASS 연습 계정 2개 준비 · 앱용 공개 설정 생성 (기존 신청 내역 보존)');
 }
 export function verifyBindings() {
