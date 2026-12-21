@@ -12,6 +12,10 @@
 
 제품 문서 확인은 제품의 설치·실행 검증을 뜻하지 않습니다. PostgreSQL `current` 문서는 확인 당시 18 문서를 가리켰으며, 실제 로컬 실행 버전은 아래의 실행 자료에 별도로 기록합니다.
 
+## 문서 재확인 · 2026-12-21
+
+[SOURCES.md](SOURCES.md)의 링크를 모두 다시 열었습니다. 달라진 것은 세 가지입니다. PostgreSQL `current` 문서가 19를 가리키며, 본문에서 쓴 제약조건·트랜잭션·인덱스·LIMIT 설명은 같았습니다. Vercel 안내가 함수 runtime 문서로 옮겨져 01의 설명과 주소를 바꿨습니다. Supabase가 기존 `anon`·`service_role` 키의 2027년 초 지원 중단을 안내해 06에 반영했습니다.
+
 ## 예시의 성격
 
 - 본문의 SQL·JSON은 구조를 읽는 설명 예입니다. 운영 DB에 적용하는 완성 migration이 아닙니다.
@@ -25,6 +29,8 @@
 
 - [신청 앱 튜토리얼 검증 기록](../../tutorials/study-signup-db/VALIDATION.md)
 - [DB 안전 실습 검증 기록](../../labs/database-safety/VALIDATION.md)
+
+2026-12-21에는 SQLite 실습만 macOS 27.3·Python 3.14.7·SQLite 3.54.0에서 다시 실행해 같은 결과를 확인했습니다. Supabase·PostgreSQL 경로(`npm run verify`)는 Docker와 Node.js 24가 필요해 이번에는 다시 실행하지 않았으며, 2026-09-13 기록이 기준입니다.
 
 ## 미검증 범위
 

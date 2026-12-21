@@ -213,7 +213,7 @@ $ ls -la secret-config.txt
 2. 새 키를 `.env`에 넣고 `.gitignore`에 등록
 3. (선택) 기록에서 지우기 — 하되, 1번을 대신하지는 못합니다
 
-`[문서 확인 · 2026-08-23]` — GitHub는 일부 서비스의 키 형식을 자동 감지해 알려 주는 기능(Secret scanning)을 제공하지만, 모든
+`[문서 확인 · 2026-12-21]` — GitHub는 일부 서비스의 키 형식을 자동 감지해 알려 주는 기능(Secret scanning)을 제공하지만, 모든
 비밀을 잡지는 못합니다.
 
 ### 예방 — 처음부터
@@ -251,12 +251,12 @@ config/secrets.*
 
 GitHub는 Private→Public 전환 시 code뿐 아니라 Actions history와 log도 누구나 볼 수 있게 되고, 누구나 fork할 수 있으며,
 기존 push ruleset이 비활성화된다고 안내합니다. 공개 직전과 직후에 설정을 다시 확인해야 하는 이유입니다.
-`[문서 확인 · 2026-08-27]`
+`[문서 확인 · 2026-12-21]`
 
 ### `github-release-guide`로 점검 흐름 고정하기
 
 [`github-release-guide`](https://github.com/kyungseo/skillstead/tree/main/skills/github-release-guide)는 다음 두 경우를 위한
-공개 release 점검 skill입니다. `[자료 확인 · 2026-08-27]`
+공개 release 점검 skill입니다. `[자료 확인 · 2026-12-21]`
 
 - github.com의 **기존 Private 저장소를 처음 Public으로 전환할** 때
 - **이미 공개된 저장소의 새 version을 release할** 때

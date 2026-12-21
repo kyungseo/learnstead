@@ -11,7 +11,7 @@
 | Node.js 버전 | [Node.js Releases](https://nodejs.org/en/about/previous-releases) | Node.js 24의 LTS 상태. 예제 실행 기준은 검증한 24.19.0 | 문서 확인 |
 | 로컬 Supabase | [Local Development](https://supabase.com/docs/guides/local-development) | CLI·Docker 전제, 로컬 서비스, 외부 공개 금지 | 문서 확인 |
 | 행 단위 접근 | [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) | 테이블 권한·행 정책, 사용자별 제한 | 문서 확인 |
-| API 키 | [API keys](https://supabase.com/docs/guides/getting-started/api-keys) | 공개용 키와 서버의 높은 권한 키 구분 | 문서 확인 |
+| API 키 | [API keys](https://supabase.com/docs/guides/getting-started/api-keys) | 공개용 키와 서버의 높은 권한 키 구분, 기존 `anon`·`service_role` 키의 2027년 초 지원 중단 예정(2026-12-21) | 문서 확인 |
 | DB 구조 변경 | [Database Migrations](https://supabase.com/docs/guides/deployment/database-migrations) | 순서 있는 SQL 변경, seed·reset의 역할 | 문서 확인 |
 | DB 백업 | [Database Backups](https://supabase.com/docs/guides/platform/backups) | DB 백업과 Storage 파일 본체의 범위 차이 | 문서 확인 |
 | 제약조건 | [PostgreSQL Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) | 기본 키·외래 키·고유값·값 검사 | 문서 확인 |

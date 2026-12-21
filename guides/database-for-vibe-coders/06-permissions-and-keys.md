@@ -24,7 +24,7 @@ RLS(Row Level Security)는 테이블의 행에 접근 규칙을 적용하는 기
 
 ## 브라우저에서 보여도 되는 키와 비밀키
 
-Supabase의 publishable key는 공개 환경에 사용할 수 있는 키입니다. 높은 권한을 가진 secret key와 기존 service-role 계열 키는 브라우저에 넣으면 안 됩니다. 키 종류와 사용자 로그인 토큰의 역할도 다릅니다. 로컬 도구에서 사용하는 기존 `anon` 키 같은 표기는 버전과 설정에 따라 다를 수 있으므로 이름만 보고 권한을 추측하지 않습니다. `문서 확인 · 2026-09-13` — [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys).
+Supabase의 publishable key는 공개 환경에 사용할 수 있는 키입니다. 높은 권한을 가진 secret key와 기존 service-role 계열 키는 브라우저에 넣으면 안 됩니다. 키 종류와 사용자 로그인 토큰의 역할도 다릅니다. 로컬 도구에서 사용하는 기존 `anon` 키 같은 표기는 버전과 설정에 따라 다를 수 있으므로 이름만 보고 권한을 추측하지 않습니다. Supabase는 기존 `anon`·`service_role` 키를 2027년 초에 지원 중단할 예정이라고 안내합니다. 새로 만드는 앱에는 publishable·secret 키를 사용합니다. `문서 확인 · 2026-12-21` — [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys).
 
 환경 변수는 프로그램을 실행하거나 빌드할 때 DB 주소나 키 같은 설정값을 전달하는 방법입니다. 빌드 과정에서 브라우저용 코드에 포함되는 환경 변수는 사용자가 읽을 수 있습니다. `.env`라는 파일명이나 `SECRET`이라는 변수 이름이 비밀을 보장하지 않습니다. 서버 전용 비밀인지, 공개용 설정인지, 최종적으로 어느 코드에 들어가는지 확인합니다.
 

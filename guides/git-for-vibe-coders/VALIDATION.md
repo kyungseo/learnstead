@@ -11,7 +11,8 @@
 
 | 경로 | 상태 | 확인 범위 |
 | --- | --- | --- |
-| 문서 구조와 내부 링크 | 통과 | 2026-08-27 링크·이미지 경로 전수 검사 |
+| 문서 구조와 내부 링크 | 통과 | 2026-12-21 `validate.py --public`, 외부 링크 전수 확인 |
+| 로컬 시나리오 전체 (README·04~07·10·11) | 실행 검증 | 2026-12-21 Git 2.54.0에서 다시 실행. 동작은 8월 기록과 같음 ([아래](#git-2540-재실행-2026-12-21)) |
 | 03 설치 확인·설정 명령 | 실행 검증 | `git --version`, `git config --global user.name/email` |
 | README 10분 경로 (`init`→ignore 확인→`add`→staged diff→`commit`→`log`) | 실행 검증 | 2026-08-27 새 저장소에서 전 과정 재확인 |
 | 05 되돌리기 (`restore`·`revert`·`reset --hard`) | 실행 검증 | 세 명령의 실제 결과와 파괴성 확인 |
@@ -24,7 +25,7 @@
 | 11 S10 Secret 파일 (② add 후 / ③ commit 후) | 실행 검증 | `restore --staged`, `rm --cached` + `amend`, `check-ignore` |
 | 11 S7 GitHub push / S9 협업 / 09 PR | 문서 확인 | 실제 GitHub 계정 조작은 하지 않음 |
 | 11 S10 ④ push 후 대응 | 문서 확인 | key 교체 원칙. 실제 유출 실험은 하지 않음 |
-| 11 S11 첫 Public 전환·version release | 문서·자료 확인 | GitHub 공식 문서와 `github-release-guide` 0.9.0 확인. 실제 공개 변경은 하지 않음 |
+| 11 S11 첫 Public 전환·version release | 문서·자료 확인 | GitHub 공식 문서와 `github-release-guide` 0.9.1 확인(2026-12-21). 실제 공개 변경은 하지 않음 |
 | Windows / Git Bash 경로 | 문서 확인 | 작성 환경은 macOS. Windows에서 직접 실행하지 않음 |
 | SVG 다이어그램 | 통과 | 17종 소스 lint 0 error, Chromium 2× PNG 렌더, 시각 QA (아래) |
 
@@ -92,6 +93,25 @@
 2. **stash pop 충돌은 의도치 않게 발생했습니다.** 처음 작성한 시나리오에서 같은 파일 끝을 두 번 건드려 충돌이 났고, 이것이
    초심자가 실제로 만날 상황이라 판단해 10 S6에 정식 절로 편입했습니다.
 3. **Fast-forward 병합에서는 `-m` 메시지가 무시됩니다.** 06 §2에 주석으로 남겼습니다.
+
+## Git 2.54.0 재실행 (2026-12-21)
+
+| 항목 | 값 |
+| --- | --- |
+| OS | macOS 27.3 · arm64 |
+| Git | 2.54.0 (Apple Git-157), `/usr/bin/git` |
+| 실행 방식 | 새 임시 저장소 8개에서 README 10분 경로, 04 상태 표시, 05 되돌리기, 06 브랜치·충돌, 07 worktree, 10 diff·stash, 11 Secret 파일·clone을 bash 스크립트로 실행 |
+
+| 확인 항목 | 결과 |
+| --- | --- |
+| 8월에 기록한 명령의 동작 | 모두 같음 — `restore`는 지목한 파일만 복원, `revert`는 취소 commit 추가, `reset --hard`는 커밋하지 않은 변경 삭제, Fast-forward에서 `-m` 무시, 충돌 표시와 해결, stash pop 충돌 시 entry 유지, worktree 분리·merge·정리, `rm --cached` 후 파일 유지, clone에 무시된 Secret 파일 제외 |
+| `git revert --no-edit` 출력 | `[main …]` 줄 아래에 ` Date: …` 줄이 추가로 표시됨. 동작은 같음 |
+| `git revert -q` | 여전히 usage 오류(종료 코드 129) |
+| `init.defaultBranch` 없이 `git init` | 기본 브랜치가 `main`이고 안내 문구 없음. Git 문서는 기본값을 아직 `master`로 설명 |
+| 이미 펼친 branch를 다른 worktree에 다시 펼치기 | `fatal: 'main' is already used by worktree at …`로 거절 |
+
+본문의 출력 예시는 8월 실행 화면을 그대로 두고, 달라진 `revert` 출력만 05·10에 덧붙였습니다. Windows와 GitHub 원격 조작은 이번에도
+실행하지 않았습니다.
 
 ## 실행하지 않은 것
 
