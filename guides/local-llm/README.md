@@ -26,7 +26,7 @@
 
 Apple Silicon Mac에서 [Ollama](https://docs.ollama.com/macos)를 쓰는 가장 짧은 경로입니다. 처음 실행하면
 모델 파일을 내려받으므로 인터넷 연결과 약 4GB의 여유 공간이 필요합니다. 모델을 내려받아 답을 얻고 API까지
-호출하는 과정은 M4 Pro·24GB Mac의 Ollama 0.40.5에서 확인했습니다. `[실행 검증 · 2026-12-19]` Homebrew 설치 단계는
+호출하는 과정은 M4 Pro·24GB Mac의 Ollama 0.40.5에서 확인했습니다. `[실행 검증 · 2026-08-11 · 업데이트 2026-12-19]` Homebrew 설치 단계는
 이전 확인 때 실행했습니다. `[실행 검증 · 2026-08-11]`
 
 **준비물:** macOS 14(Sonoma) 이상을 쓰는 Apple Silicon Mac, 인터넷 연결, 약 4GB의 여유 공간, 터미널 두 개. Homebrew가
