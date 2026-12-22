@@ -113,6 +113,8 @@ fixture 원본은 바뀌지 않고, 홈 디렉터리의 **설정**(`~/.claude/se
 
 작성 환경: macOS, Python 3.14, Claude Code 2.1.263(01·02·04는 Fable 5.1, 03·교차 검토는 Opus 5, 기본 권한 모드, `-p`), Codex CLI 0.153.4(`gpt-6-astra`/`medium`, 과제 A 직접 구현만 `gpt-5.6-sol`/`high`, `exec --sandbox workspace-write` 또는 `read-only`), 2026-09-06~07. 상세는 [`VALIDATION.md`](VALIDATION.md).
 
+2026-12-19에는 Codex CLI 0.179.0의 `--worktree`와 이 실습 runner의 차이를 03에 적고, 채점기 단위 테스트 11개와 shell 문법 검사를 다시 통과했습니다. 모델을 호출하는 단계는 다시 실행하지 않았으므로 실측 값은 2026-09-06~07의 기록입니다.
+
 ## 버전
 
 [`CHANGELOG.md`](CHANGELOG.md) · 출처 [`SOURCES.md`](SOURCES.md)

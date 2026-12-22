@@ -94,7 +94,7 @@ Codex 등록은 `~/.codex/config.toml`(전역)에 남습니다. **실습이 끝�
 
 ## 실행 기록
 
-작성 환경(2026-08-30, macOS, Python 3.14, mcp 2.1.1, Claude Code 2.1.251, Codex CLI 0.144.1)의 결과는 각 단계의 "작성 환경의 실제 결과"와 [`VALIDATION.md`](VALIDATION.md)에 있습니다. 2026-09-02에는 설정 생성과 LLM 없는 probe를 다시 검증했습니다. 작성 환경의 Claude Code 사용자 설정은 `permissions.defaultMode: "auto"`였습니다. 04의 권한 결과를 읽을 때 자기 설정과 비교합니다.
+작성 환경(2026-08-30, macOS, Python 3.14, mcp 2.1.1, Claude Code 2.1.251, Codex CLI 0.144.1)의 결과는 각 단계의 "작성 환경의 실제 결과"와 [`VALIDATION.md`](VALIDATION.md)에 있습니다. 2026-09-02에는 설정 생성과 LLM 없는 probe를 다시 검증했습니다. 2026-12-19에는 `mcp` 2.4.0에서 `probe.py`와 04의 stdout 오염 시험을 다시 실행해 같은 결과를 확인했습니다. 모델을 호출하는 02·03·05 단계는 다시 실행하지 않았습니다. 작성 환경의 Claude Code 사용자 설정은 `permissions.defaultMode: "auto"`였습니다. 04의 권한 결과를 읽을 때 자기 설정과 비교합니다.
 
 ## 버전
 
