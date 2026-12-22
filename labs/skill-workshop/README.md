@@ -102,6 +102,8 @@ rm -rf ~/.agents/skills/ws-probe-home-agents ~/.claude/skills/ws-probe-claude-on
 
 작성 환경(2026-08-30, macOS, Claude Code 2.1.251, Codex CLI 0.144.1)의 결과는 각 단계 문서의 "작성 환경의 실제 결과"와 [`VALIDATION.md`](VALIDATION.md)에 있다. 모델과 버전이 다르면 자동 호출 판단이 달라질 수 있으므로 **내 결과를 기대값이 아니라 그 표와 비교한다**.
 
+2026-12-19에는 Codex CLI 0.179.0의 skill 목록을 모델 호출 없이 확인하는 명령을 03에 더했다. Codex는 0.176.0부터 목록에 description을 넣지 않으므로, 02의 description 실험 결과가 Codex에는 그대로 맞지 않을 수 있다. 모델을 호출하는 단계는 다시 실행하지 않았다.
+
 ## 버전
 
 [`CHANGELOG.md`](CHANGELOG.md) · 출처 [`SOURCES.md`](SOURCES.md)

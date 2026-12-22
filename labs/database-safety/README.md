@@ -13,7 +13,7 @@ SQLite 비교는 계정 없이 Python만으로 실행합니다. 나머지는 [�
 
 ![저장·규칙·동시성·접근·변경·복원 여섯 가지 판정과 DB 상태 확인](diagrams/verification-map.svg)
 
-> **실행 검증 · 2026-09-13:** macOS에서 SQLite 자동 비교 6개와 수동 저장·조회·초기화, Supabase/PostgreSQL 통합 판정 14개를 확인했습니다. 실제 환경·응답·복원 범위는 [검증 기록](VALIDATION.md)에 있습니다. 이 숫자는 정해 둔 교육용 시나리오의 판정 수입니다.
+> **실행 검증 · 2026-12-22:** macOS에서 SQLite 자동 비교 6개와 수동 저장·조회·초기화, Supabase/PostgreSQL 통합 판정 14개를 확인했습니다. SQLite 경로는 2026-12-21에, Supabase 경로는 Supabase CLI 3.7.0과 새 API 키로 2026-12-22에 다시 실행했습니다. 실제 환경·응답·복원 범위는 [검증 기록](VALIDATION.md)에 있습니다. 이 숫자는 정해 둔 교육용 시나리오의 판정 수입니다.
 
 ## 완료 조건
 

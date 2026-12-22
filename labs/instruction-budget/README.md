@@ -99,6 +99,8 @@ rm -rf ~/ctx-workshop/runs ~/ctx-workshop/results.tsv
 
 2026-09-02에는 실행 스크립트의 인자를 다시 검토했습니다. `run-variant.sh`는 도구·변형·라벨을 실행 전에 검사하고, 라벨은 영문자 또는 숫자로 시작하며 이후에는 영문자·숫자·점·밑줄·하이픈만 허용합니다. 이 제한과 정규화된 경로 검사로 `runs/` 바깥 경로가 정리 대상이 되는 일을 막습니다.
 
+2026-12-19에는 Codex CLI 0.179.0이 `src/`에서 실행될 때 중첩 `AGENTS.md`를 함께 로드하는 것을 모델 호출 없이 확인해 04에 적었습니다. Claude Code는 `CLAUDE.md`가 없으면 `AGENTS.md`를 읽으므로, V0 실행 전에 상위 폴더를 확인하라는 안내도 더했습니다. 준수율 실험은 다시 실행하지 않았습니다.
+
 ## 버전
 
 [`CHANGELOG.md`](CHANGELOG.md) · 출처 [`SOURCES.md`](SOURCES.md)

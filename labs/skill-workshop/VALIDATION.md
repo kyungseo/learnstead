@@ -45,6 +45,11 @@
 - reset 뒤 `~/.claude/skills/ws-dup-meeting-actions`, `~/.agents/skills/ws-dup-meeting-actions`와 두 프로젝트 사본이 모두 남지 않았음을 확인했습니다.
 - runner 세 종은 CLI 실패를 종료 코드로 남기면서도 관측 요약과 판정 결과를 출력하도록 다시 확인했습니다.
 
+## 2026-12-19 재확인
+
+- Codex CLI 0.179.0에서 모델 호출 없이 `codex debug prompt-input`으로 이 실습 fixture의 skill 목록을 확인했습니다. 목록에는 이름과 파일 위치만 들어갔고, `--disable omit_skill_descriptions`를 붙이면 설명이 다시 들어갔습니다. 이 확인 명령을 03에 더했습니다.
+- 모델을 호출하는 단계는 다시 실행하지 않았습니다. 위 결과는 2026-08-30과 2026-09-03의 것입니다.
+
 ## 정적 검사
 
 - 한국어 강조 직후 조사 0건, GFM 렌더 후 literal `**` 0건
